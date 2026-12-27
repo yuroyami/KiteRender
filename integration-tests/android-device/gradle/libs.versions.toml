@@ -1,4 +1,4 @@
-# Kotlin and Compose match the versions that KiteCanvas is built with (library.module-template.yaml
+# Kotlin and Compose match the versions that KiteRender is built with (library.module-template.yaml
 # and libs.versions.toml in the repository root).
 [versions]
 kotlin = "2.5.0"

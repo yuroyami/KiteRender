@@ -1,7 +1,7 @@
 # Native surfaces
 
-Modules: `kitecanvas-surface`, `kitecanvas-surface-compose` and `kitecanvas-surface-pixels`, published since 0.2.0.
-OpenGL on the JVM and the native window handle also need a `kitecanvas-surface-natives-<platform>` artifact, as
+Modules: `kiterender-surface`, `kiterender-surface-compose` and `kiterender-surface-pixels`, published since 0.2.0.
+OpenGL on the JVM and the native window handle also need a `kiterender-surface-natives-<platform>` artifact, as
 [Native window handle on the JVM](#native-window-handle-on-the-jvm) explains.
 
 A video player or a 3D engine draws by itself into a native surface. The surface layer hosts that surface in a
@@ -119,7 +119,7 @@ override fun onSurfaceReady(surface: PlatformSurface, size: SurfaceSize) {
   `removeLayer`, the handle keeps the layer on the canvas when the canvas moves or changes its size.
 - A handle is valid from `onSurfaceReady` to `onSurfaceGone`. A canvas that gets a new native window reports gone, then
   ready, so get the handle again each time.
-- The handle needs a JNI library. Add `kitecanvas-surface-natives-<platform>` for each system and CPU that the app ships
+- The handle needs a JNI library. Add `kiterender-surface-natives-<platform>` for each system and CPU that the app ships
   on: `macos-arm64`, `macos-x64`, `linux-x64`, `linux-arm64`, `windows-x64` or `windows-arm64`. Without it, the call
   throws an `IllegalStateException` that names the artifact to add.
 - An app that never calls `nativeWindowHandle` and uses no OpenGL client loads no native code.
@@ -177,7 +177,7 @@ val host = EglGlClient(renderer, GlOptions(depthBits = 24, stencilBits = 8))
 | Android | `EglGlClient(client, options)` on a `KiteSurfaceView` | OpenGL ES 3, or ES 2 | `eglGetProcAddress`, or `libGLESv2.so` |
 
 - On macOS the context has no window. The client draws into an IOSurface, and the host shows each frame in a layer.
-- The JVM host needs `kitecanvas-surface-natives-<platform>`. It has no context on Windows, on Wayland and on a
+- The JVM host needs `kiterender-surface-natives-<platform>`. It has no context on Windows, on Wayland and on a
   headless JVM. `AwtGlClient.isSupported()` returns `false` there, so use pixel frames.
 - `KiteGlUIView` stops every GL call when the app enters the background, because iOS ends an app that makes GL
   calls there. It draws one frame when the app comes back to the foreground.
@@ -186,7 +186,7 @@ val host = EglGlClient(renderer, GlOptions(depthBits = 24, stencilBits = 8))
 
 ## Compose
 
-`KiteSurface(client, modifier, options, overlay)` in `kitecanvas-surface-compose` shows the host of the platform in
+`KiteSurface(client, modifier, options, overlay)` in `kiterender-surface-compose` shows the host of the platform in
 Compose.
 
 ```kotlin
@@ -266,7 +266,7 @@ Image(rememberGpuImagePainter(image), contentDescription = null, Modifier.fillMa
 
 ## Pixel frames
 
-`PixelSurfaceClient` in `kitecanvas-surface-pixels` is a client that shows pixel frames. Use it for code that renders
+`PixelSurfaceClient` in `kiterender-surface-pixels` is a client that shows pixel frames. Use it for code that renders
 each frame into memory, for example a software video decoder. It is one class for all platforms, so common code can
 pass it to `KiteSurface`.
 

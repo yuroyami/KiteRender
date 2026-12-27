@@ -1,17 +1,17 @@
-// The device tests of the Android client of kitecanvas-surface-pixels.
+// The device tests of the Android client of kiterender-surface-pixels.
 // They use internal code of the module, so this module compiles its sources directly.
 // Those sources use expect and actual, so this is a multiplatform module with one Android target.
-// It reads kitecanvas-pixels and its test kit from the local Maven repository.
+// It reads kiterender-pixels and its test kit from the local Maven repository.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-val kitecanvasVersion = providers.gradleProperty("kitecanvasVersion").get()
+val kiterenderVersion = providers.gradleProperty("kiterenderVersion").get()
 
 kotlin {
     android {
-        namespace = "io.github.yuroyami.kitecanvas.devicetest.surfacepixels"
+        namespace = "io.github.yuroyami.kiterender.devicetest.surfacepixels"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         // PixelCopy from a Surface needs API 24.
         minSdk = 24
@@ -22,25 +22,25 @@ kotlin {
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
     sourceSets {
         commonMain {
-            kotlin.srcDirs("../../../kitecanvas-surface/src", "../../../kitecanvas-surface-pixels/src")
+            kotlin.srcDirs("../../../kiterender-surface/src", "../../../kiterender-surface-pixels/src")
             dependencies {
-                implementation("io.github.yuroyami:kitecanvas-pixels:$kitecanvasVersion")
+                implementation("io.github.yuroyami:kiterender-pixels:$kiterenderVersion")
                 implementation(libs.atomicfu)
             }
         }
         androidMain {
             kotlin.srcDirs(
-                "../../../kitecanvas-surface/src@android",
-                "../../../kitecanvas-surface/src@jvmAndAndroid",
-                "../../../kitecanvas-surface-pixels/src@android",
+                "../../../kiterender-surface/src@android",
+                "../../../kiterender-surface/src@jvmAndAndroid",
+                "../../../kiterender-surface-pixels/src@android",
             )
         }
         // The common tests of the module run on the device too.
         commonTest {
-            kotlin.srcDir("../../../kitecanvas-surface-pixels/test")
+            kotlin.srcDir("../../../kiterender-surface-pixels/test")
             dependencies {
                 implementation(libs.kotlin.test)
-                implementation("io.github.yuroyami:kitecanvas-pixels-testkit:$kitecanvasVersion")
+                implementation("io.github.yuroyami:kiterender-pixels-testkit:$kiterenderVersion")
             }
         }
         getByName("androidDeviceTest").dependencies {

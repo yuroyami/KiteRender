@@ -1,12 +1,12 @@
-// The device tests of kitecanvas-pixels and kitecanvas-pixels-testkit, at the minSdk of kitecanvas-pixels.
+// The device tests of kiterender-pixels and kiterender-pixels-testkit, at the minSdk of kiterender-pixels.
 plugins {
     alias(libs.plugins.android.library)
 }
 
-val kitecanvasVersion = providers.gradleProperty("kitecanvasVersion").get()
+val kiterenderVersion = providers.gradleProperty("kiterenderVersion").get()
 
 android {
-    namespace = "io.github.yuroyami.kitecanvas.devicetest"
+    namespace = "io.github.yuroyami.kiterender.devicetest"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 21
@@ -20,8 +20,8 @@ android {
 }
 
 dependencies {
-    androidTestImplementation("io.github.yuroyami:kitecanvas-pixels:$kitecanvasVersion")
-    androidTestImplementation("io.github.yuroyami:kitecanvas-pixels-testkit:$kitecanvasVersion")
+    androidTestImplementation("io.github.yuroyami:kiterender-pixels:$kiterenderVersion")
+    androidTestImplementation("io.github.yuroyami:kiterender-pixels-testkit:$kiterenderVersion")
     androidTestImplementation(libs.kotlin.test)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)

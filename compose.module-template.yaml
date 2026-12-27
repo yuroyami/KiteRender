@@ -1,4 +1,4 @@
-# The Compose compiler for kitecanvas-pixels-compose and kitecanvas-surface-compose, without
+# The Compose compiler for kiterender-pixels-compose and kiterender-surface-compose, without
 # `compose: enabled`. That setting adds components-resources to the POM, and the modules have no resources.
 # The modules declare their Compose libraries themselves, in libs.versions.toml.
 # These are the plugin and the options that `compose: enabled` passes. Keep the version at the Kotlin version.

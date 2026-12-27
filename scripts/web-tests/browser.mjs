@@ -128,7 +128,7 @@ function findChrome() {
 
 /** Starts headless Chrome and returns it with the address of its DevTools endpoint. */
 async function startChrome(flags) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kitecanvas-web-tests-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kiterender-web-tests-"));
   const chromeArgs = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run",
     "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", ...flags];
   if (process.env.CI && process.platform === "linux") chromeArgs.push("--no-sandbox");

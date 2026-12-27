@@ -1,5 +1,5 @@
-// Depends on kitecanvas-pixels-testkit alone and uses the types of kitecanvas-pixels, so it compiles
-// only when the testkit exports kitecanvas-pixels.
+// Depends on kiterender-pixels-testkit alone and uses the types of kiterender-pixels, so it compiles
+// only when the testkit exports kiterender-pixels.
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
 plugins {
@@ -7,12 +7,12 @@ plugins {
     alias(libs.plugins.android.kmp.library)
 }
 
-val kitecanvasVersion = providers.gradleProperty("kitecanvasVersion").get()
+val kiterenderVersion = providers.gradleProperty("kiterenderVersion").get()
 
 kotlin {
     jvm()
     android {
-        namespace = "io.github.yuroyami.kitecanvas.consumer.testkit"
+        namespace = "io.github.yuroyami.kiterender.consumer.testkit"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 21
     }
@@ -21,7 +21,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.yuroyami:kitecanvas-pixels-testkit:$kitecanvasVersion")
+            implementation("io.github.yuroyami:kiterender-pixels-testkit:$kiterenderVersion")
         }
     }
 }

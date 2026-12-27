@@ -1,4 +1,4 @@
-# Settings that every published KiteCanvas module shares. Each module.yaml applies this file
+# Settings that every published KiteRender module shares. Each module.yaml applies this file
 # and adds its own platforms, dependencies, Android namespace and POM text.
 
 # `./kotlin publish mavenLocal -m <module>` puts a build into ~/.m2 for tests in other projects.
@@ -22,7 +22,7 @@ settings:
     group: io.github.yuroyami
     version: 0.4.0
     pom:
-      url: https://github.com/yuroyami/KiteCanvas
+      url: https://github.com/yuroyami/KiteRender
       licenses:
         - name: The Apache License, Version 2.0
           url: https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -31,9 +31,9 @@ settings:
           name: yuroyami
           url: https://github.com/yuroyami
       scm:
-        url: https://github.com/yuroyami/KiteCanvas
-        connection: scm:git:git://github.com/yuroyami/KiteCanvas.git
-        developerConnection: scm:git:ssh://git@github.com/yuroyami/KiteCanvas.git
+        url: https://github.com/yuroyami/KiteRender
+        connection: scm:git:git://github.com/yuroyami/KiteRender.git
+        developerConnection: scm:git:ssh://git@github.com/yuroyami/KiteRender.git
     signArtifacts: true
     publishSources: true
     mavenCentral:

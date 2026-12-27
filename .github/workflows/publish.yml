@@ -20,12 +20,12 @@ permissions:
 env:
   KOTLIN_CLI_NO_WELCOME_BANNER: 1
   MODULES: >-
-    kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-pixels-skia kitecanvas-pixels-compose kitecanvas-pixels-browser
-    kitecanvas-vector
-    kitecanvas-surface kitecanvas-surface-compose kitecanvas-surface-pixels
-    kitecanvas-surface-natives-linux-arm64 kitecanvas-surface-natives-linux-x64
-    kitecanvas-surface-natives-macos-arm64 kitecanvas-surface-natives-macos-x64
-    kitecanvas-surface-natives-windows-arm64 kitecanvas-surface-natives-windows-x64
+    kiterender-pixels kiterender-pixels-testkit kiterender-pixels-skia kiterender-pixels-compose kiterender-pixels-browser
+    kiterender-vector
+    kiterender-surface kiterender-surface-compose kiterender-surface-pixels
+    kiterender-surface-natives-linux-arm64 kiterender-surface-natives-linux-x64
+    kiterender-surface-natives-macos-arm64 kiterender-surface-natives-macos-x64
+    kiterender-surface-natives-windows-arm64 kiterender-surface-natives-windows-x64
 
 # Apple targets build only on a Mac, and a release publishes every target from one build. The secrets sit
 # on the steps that sign or upload, not on the job, so the steps that download and run the toolchain never see them.
@@ -46,7 +46,7 @@ jobs:
           key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', '*.module-template.yaml', 'libs.versions.toml', 'build-plugins/**/module.yaml') }}
           restore-keys: kotlin-toolchain-${{ runner.os }}-
 
-      # zig builds the JNI library of the kitecanvas-surface-natives modules.
+      # zig builds the JNI library of the kiterender-surface-natives modules.
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
@@ -61,7 +61,7 @@ jobs:
           version=$(awk '/^  publishing:/ { found = 1 } found && /^    version:/ { print $2; exit }' library.module-template.yaml)
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Publishing KiteCanvas $version"
+          echo "Publishing KiteRender $version"
 
       # A release whose tag does not name the version would publish another version than it says.
       - name: Check that the tag names the version
@@ -81,7 +81,7 @@ jobs:
         run: |
           for m in $MODULES; do
             # A natives module holds only a JNI library and has no klib. The publish builds it.
-            case $m in kitecanvas-surface-natives-*) continue ;; esac
+            case $m in kiterender-surface-natives-*) continue ;; esac
             tasks=$(./kotlin show tasks | sed -nE "s/^task (:$m:compile([A-Za-z0-9]+Release|Js|WasmJs|WasmWasi))( .*)?$/\1/p" | grep -vE 'Test|AndroidRelease$')
             test -n "$tasks"
             for task in $tasks; do
@@ -98,7 +98,7 @@ jobs:
           ./kotlin check abi androidAbi
           args=""
           for m in $MODULES; do
-            case $m in kitecanvas-surface-natives-*) continue ;; esac
+            case $m in kiterender-surface-natives-*) continue ;; esac
             args="$args -m $m"
           done
           # shellcheck disable=SC2086
@@ -160,4 +160,4 @@ jobs:
               exit 1
               ;;
           esac
-          scripts/central-upload.sh build/central-bundle.zip "KiteCanvas $VERSION" "$type"
+          scripts/central-upload.sh build/central-bundle.zip "KiteRender $VERSION" "$type"

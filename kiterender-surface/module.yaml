@@ -1,0 +1,147 @@
+# The surface layer: hosts a native surface that a player or an engine draws into.
+product:
+  type: kmp/lib
+  platforms:
+    - android
+    - jvm
+    - iosArm64
+    - iosSimulatorArm64
+    - iosX64
+    - tvosArm64
+    - tvosSimulatorArm64
+    - macosArm64
+    - js
+    - wasmJs
+
+# iOS and tvOS share the UIKit host.
+aliases:
+  - uikit: [ iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64 ]
+  # The JVM and Android share the Java render thread of the GL hosts.
+  - jvmAndAndroid: [ jvm, android ]
+
+apply:
+  - //library.module-template.yaml
+
+settings:
+  kotlin:
+    # PlatformSurface is an expect class. The flag turns off the warning that such classes are Beta.
+    freeCompilerArgs: [ -Xexpect-actual-classes ]
+  android:
+    namespace: io.github.yuroyami.kiterender.surface
+  publishing:
+    pom:
+      name: KiteRender Surface
+      description: >-
+        Hosts a native video or GPU surface and reports its life cycle. Depends on kotlin-stdlib, and on kotlinx-browser in the browser.
+
+# The browser host needs the DOM types. kotlinx-browser gives JS and wasmJs one set of them.
+# On JS it builds on kotlin-dom-api-compat.
+dependencies@web:
+  - $libs.kotlinx.browser: exported
+
+dependencies@js:
+  - $libs.kotlin.dom.api.compat: exported
+
+# The window handle tests load the JNI library of the test machine.
+test-dependencies@jvm:
+  - ../kiterender-surface-natives-macos-arm64
+  - ../kiterender-surface-natives-macos-x64
+  - ../kiterender-surface-natives-linux-x64
+  - ../kiterender-surface-natives-linux-arm64
+  - ../kiterender-surface-natives-windows-x64
+  - ../kiterender-surface-natives-windows-arm64
+
+# The Android host tests run on the host JVM with Robolectric, with no device.
+test-dependencies@android:
+  - $libs.robolectric
+
+# The Robolectric test runner needs JUnit 4.
+settings@android:
+  junit: junit-4
+
+# Pin the klib name to "io.github.yuroyami:kiterender-surface", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface, -Xshort-module-name=kiterender-surface ]
+
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-surface ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-surface ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface_test, -Xshort-module-name=kiterender-surface_test ]
+
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-surface_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-surface_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check androidAbi` reads the Android classes. Run `./kotlin build -p android -m kiterender-surface` first.
+    android: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiterender-surface:compile<Platform>Release`.
+    klibPlatforms: [ iosArm64, iosSimulatorArm64, iosX64, tvosArm64, tvosSimulatorArm64, macosArm64, js, wasmJs ]
+  dokka:
+    enabled: true
+    moduleName: kiterender-surface
+    includes: [ Module.md ]
+    platformSourceDirs: [ src@jvm, src@android, src@apple, src@macos, src@uikit, src@web ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KiteRender is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KiteRender/blob/main/kiterender-surface/src

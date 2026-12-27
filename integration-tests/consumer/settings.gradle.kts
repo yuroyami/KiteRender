@@ -1,6 +1,6 @@
 // A consumer of the five published modules. It resolves them by coordinates and Gradle metadata, as an app
 // does. By default it reads the local Maven repository: run `./kotlin publish mavenLocal` in the repository
-// root first. With -PkitecanvasRepository=<URL> it reads that repository instead, for example a staged
+// root first. With -PkiterenderRepository=<URL> it reads that repository instead, for example a staged
 // Maven Central deployment.
 pluginManagement {
     repositories {
@@ -12,16 +12,16 @@ pluginManagement {
 
 rootProject.name = "consumer"
 
-val stagedRepository = providers.gradleProperty("kitecanvasRepository").orNull
+val stagedRepository = providers.gradleProperty("kiterenderRepository").orNull
 
 dependencyResolutionManagement {
     repositories {
-        // The KiteCanvas modules come only from the repository under test.
+        // The KiteRender modules come only from the repository under test.
         exclusiveContent {
             forRepository {
                 if (stagedRepository != null) maven { url = uri(stagedRepository) } else mavenLocal()
             }
-            filter { includeModuleByRegex("io\\.github\\.yuroyami", "kitecanvas-.*") }
+            filter { includeModuleByRegex("io\\.github\\.yuroyami", "kiterender-.*") }
         }
         google()
         mavenCentral()

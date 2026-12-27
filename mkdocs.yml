@@ -1,11 +1,11 @@
-site_name: KiteCanvas
-site_url: https://yuroyami.github.io/KiteCanvas/
+site_name: KiteRender
+site_url: https://yuroyami.github.io/KiteRender/
 site_description: Pixels, native surfaces and vector drawing for every platform, from Kotlin Multiplatform common code.
 site_author: yuroyami
 copyright: Apache-2.0
 
-repo_name: yuroyami/KiteCanvas
-repo_url: https://github.com/yuroyami/KiteCanvas
+repo_name: yuroyami/KiteRender
+repo_url: https://github.com/yuroyami/KiteRender
 edit_uri: edit/main/docs/
 
 docs_dir: docs
@@ -84,4 +84,4 @@ nav:
       - Paths and strokes: vector.md
   - Reference:
       - Targets and versions: targets-and-versions.md
-      - API reference: https://yuroyami.github.io/KiteCanvas/api/
+      - API reference: https://yuroyami.github.io/KiteRender/api/

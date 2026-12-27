@@ -1,7 +1,7 @@
-# KiteCanvas
+# KiteRender
 
-KiteCanvas is a Kotlin Multiplatform library that puts pixels and drawings on the screen of every platform.
-The pixels layer hands pixels to the image type of each platform and back. You keep your pixels in your own array. KiteCanvas wraps the array as a `PixelBuffer` and turns it into a
+KiteRender is a Kotlin Multiplatform library that puts pixels and drawings on the screen of every platform.
+The pixels layer hands pixels to the image type of each platform and back. You keep your pixels in your own array. KiteRender wraps the array as a `PixelBuffer` and turns it into a
 `BufferedImage`, an Android `Bitmap`, a `CGImage`, a Skia `Bitmap`, a Compose `ImageBitmap` or a browser `ImageData`.
 
 ```kotlin
@@ -19,17 +19,17 @@ Every module has the group `io.github.yuroyami` and the version `0.4.0`.
 
 | I want to... | Module |
 |---|---|
-| Hold pixels in common code, or hand them to a `BufferedImage`, an Android `Bitmap` or a `CGImage` | `kitecanvas-pixels` |
-| Show pixels in Compose, as one still image or as frames that change | `kitecanvas-pixels-compose` |
-| Hand pixels to a Skia `Bitmap` or `Image` of Skiko | `kitecanvas-pixels-skia` |
-| Hand pixels to a browser `ImageData` on JS or wasmJs | `kitecanvas-pixels-browser` (experimental) |
-| Test my own hand-off for an image type | `kitecanvas-pixels-testkit` |
-| Host a video player or a GPU renderer in a view of the platform | `kitecanvas-surface` |
-| Host a video player or a GPU renderer in Compose | `kitecanvas-surface-compose` |
-| Show pixel frames on a native surface | `kitecanvas-surface-pixels` |
-| Fill and stroke paths with no platform canvas | `kitecanvas-vector` |
+| Hold pixels in common code, or hand them to a `BufferedImage`, an Android `Bitmap` or a `CGImage` | `kiterender-pixels` |
+| Show pixels in Compose, as one still image or as frames that change | `kiterender-pixels-compose` |
+| Hand pixels to a Skia `Bitmap` or `Image` of Skiko | `kiterender-pixels-skia` |
+| Hand pixels to a browser `ImageData` on JS or wasmJs | `kiterender-pixels-browser` (experimental) |
+| Test my own hand-off for an image type | `kiterender-pixels-testkit` |
+| Host a video player or a GPU renderer in a view of the platform | `kiterender-surface` |
+| Host a video player or a GPU renderer in Compose | `kiterender-surface-compose` |
+| Show pixel frames on a native surface | `kiterender-surface-pixels` |
+| Fill and stroke paths with no platform canvas | `kiterender-vector` |
 
-`kitecanvas-pixels-compose`, `kitecanvas-pixels-skia` and `kitecanvas-pixels-browser` export `kitecanvas-pixels`,
+`kiterender-pixels-compose`, `kiterender-pixels-skia` and `kiterender-pixels-browser` export `kiterender-pixels`,
 so you do not add it a second time.
 
 ## Add the dependency
@@ -40,10 +40,10 @@ so you do not add it a second time.
     kotlin {
         sourceSets {
             commonMain.dependencies {
-                implementation("io.github.yuroyami:kitecanvas-pixels-compose:0.4.0")
+                implementation("io.github.yuroyami:kiterender-pixels-compose:0.4.0")
             }
             commonTest.dependencies {
-                implementation("io.github.yuroyami:kitecanvas-pixels-testkit:0.4.0")
+                implementation("io.github.yuroyami:kiterender-pixels-testkit:0.4.0")
             }
         }
     }
@@ -53,10 +53,10 @@ so you do not add it a second time.
 
     ```yaml
     dependencies:
-      - io.github.yuroyami:kitecanvas-pixels-compose:0.4.0
+      - io.github.yuroyami:kiterender-pixels-compose:0.4.0
 
     test-dependencies:
-      - io.github.yuroyami:kitecanvas-pixels-testkit:0.4.0
+      - io.github.yuroyami:kiterender-pixels-testkit:0.4.0
     ```
 
 Each module builds for its own set of targets. Check [Targets and versions](targets-and-versions.md) before you add

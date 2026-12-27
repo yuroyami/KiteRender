@@ -1,13 +1,13 @@
 # Browser: ImageData
 
-Module: `kitecanvas-pixels-browser`, on JS and wasmJs.
+Module: `kiterender-pixels-browser`, on JS and wasmJs.
 
 !!! warning "Experimental"
-    Both functions carry `@ExperimentalKiteCanvasApi`. They stay experimental while kotlinx-browser, which gives the
+    Both functions carry `@ExperimentalKiteRenderApi`. They stay experimental while kotlinx-browser, which gives the
     DOM types, is Alpha. See [LiveImage and the experimental marker](../live-image.md#the-experimental-marker).
 
 ```kotlin
-@OptIn(ExperimentalKiteCanvasApi::class)
+@OptIn(ExperimentalKiteRenderApi::class)
 fun draw(context: CanvasRenderingContext2D, buffer: PixelBuffer) {
     context.putImageData(buffer.toImageData(), 0.0, 0.0)
 }

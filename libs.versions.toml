@@ -5,19 +5,19 @@
 skiko = "0.156.1"
 # The Compose Multiplatform version of the Compose modules.
 compose = "1.13.0"
-# The Android tests of kitecanvas-pixels run on the host JVM with Robolectric's native graphics.
+# The Android tests of kiterender-pixels run on the host JVM with Robolectric's native graphics.
 robolectric = "4.19-beta-1"
-# The lock of LiveImage in kitecanvas-pixels-compose, as a plain library with no compiler plugin.
+# The lock of LiveImage in kiterender-pixels-compose, as a plain library with no compiler plugin.
 atomicfu = "0.33.0"
-# The DOM types of kitecanvas-pixels-browser. Alpha.
+# The DOM types of kiterender-pixels-browser. Alpha.
 kotlinxBrowser = "0.6.1"
 # The JS DOM types that kotlinx-browser builds on. It follows the Kotlin version.
 kotlinDomApiCompat = "2.5.0"
 
 [libraries] ######################################################################################
-# kitecanvas-pixels-skia.
+# kiterender-pixels-skia.
 skiko = { module = "org.jetbrains.skiko:skiko", version.ref = "skiko" }
-# The Skiko native runtimes for the JVM tests of kitecanvas-pixels-skia. Skiko loads the one for the host.
+# The Skiko native runtimes for the JVM tests of kiterender-pixels-skia. Skiko loads the one for the host.
 skiko-awt-runtime-macos-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-arm64", version.ref = "skiko" }
 skiko-awt-runtime-macos-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-macos-x64", version.ref = "skiko" }
 skiko-awt-runtime-linux-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-linux-x64", version.ref = "skiko" }
@@ -25,7 +25,7 @@ skiko-awt-runtime-linux-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtim
 skiko-awt-runtime-windows-x64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-x64", version.ref = "skiko" }
 skiko-awt-runtime-windows-arm64 = { module = "org.jetbrains.skiko:skiko-awt-runtime-windows-arm64", version.ref = "skiko" }
 
-# kitecanvas-pixels-compose and kitecanvas-surface-compose.
+# kiterender-pixels-compose and kiterender-surface-compose.
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-ui-graphics = { module = "org.jetbrains.compose.ui:ui-graphics", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
@@ -34,9 +34,9 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-ui-skiko = { module = "org.jetbrains.compose.ui:ui-skiko", version.ref = "compose" }
 atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
 
-# kitecanvas-pixels-browser.
+# kiterender-pixels-browser.
 kotlinx-browser = { module = "org.jetbrains.kotlinx:kotlinx-browser", version.ref = "kotlinxBrowser" }
 kotlin-dom-api-compat = { module = "org.jetbrains.kotlin:kotlin-dom-api-compat", version.ref = "kotlinDomApiCompat" }
 
-# kitecanvas-pixels, Android tests.
+# kiterender-pixels, Android tests.
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

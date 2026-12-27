@@ -1,11 +1,11 @@
 package consumer
 
-import io.github.yuroyami.kitecanvas.vector.KiteColor
-import io.github.yuroyami.kitecanvas.vector.KitePath
-import io.github.yuroyami.kitecanvas.vector.Paint
-import io.github.yuroyami.kitecanvas.vector.RasterSurface
+import io.github.yuroyami.kiterender.vector.KiteColor
+import io.github.yuroyami.kiterender.vector.KitePath
+import io.github.yuroyami.kiterender.vector.Paint
+import io.github.yuroyami.kiterender.vector.RasterSurface
 
-/** kitecanvas-vector: fills a square and reads one pixel back. */
+/** kiterender-vector: fills a square and reads one pixel back. */
 fun vectorFill(): Int {
     val surface = RasterSurface(8, 8)
     val square = KitePath.Builder().apply { rectangle(2.0, 2.0, 4.0, 4.0) }.build()

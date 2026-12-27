@@ -1,4 +1,4 @@
-// The device tests of the Android host of kitecanvas-surface.
+// The device tests of the Android host of kiterender-surface.
 // They use internal code of the module, so this module compiles its sources directly.
 // Those sources use expect and actual, so this is a multiplatform module with one Android target.
 plugins {
@@ -8,7 +8,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.yuroyami.kitecanvas.devicetest.surface"
+        namespace = "io.github.yuroyami.kiterender.devicetest.surface"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         // PixelCopy from a Surface needs API 24.
         minSdk = 24
@@ -18,8 +18,8 @@ kotlin {
     }
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
     sourceSets {
-        commonMain { kotlin.srcDir("../../../kitecanvas-surface/src") }
-        androidMain { kotlin.srcDirs("../../../kitecanvas-surface/src@android", "../../../kitecanvas-surface/src@jvmAndAndroid") }
+        commonMain { kotlin.srcDir("../../../kiterender-surface/src") }
+        androidMain { kotlin.srcDirs("../../../kiterender-surface/src@android", "../../../kiterender-surface/src@jvmAndAndroid") }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.activity)
             implementation(libs.kotlin.test)

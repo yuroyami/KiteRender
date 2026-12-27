@@ -4,6 +4,6 @@
         <!-- The activity of the readback and client swap tests. -->
         <activity android:name="androidx.activity.ComponentActivity" android:exported="false" />
         <!-- The activity of the rotation tests. It makes its KiteSurfaceView again after each relaunch. -->
-        <activity android:name="io.github.yuroyami.kitecanvas.devicetest.surface.SurfaceTestActivity" android:exported="false" />
+        <activity android:name="io.github.yuroyami.kiterender.devicetest.surface.SurfaceTestActivity" android:exported="false" />
     </application>
 </manifest>

@@ -1,6 +1,6 @@
 # JVM: BufferedImage
 
-Module: `kitecanvas-pixels`, on the JVM target.
+Module: `kiterender-pixels`, on the JVM target.
 
 ```kotlin
 val image: BufferedImage = ImageIO.read(File("photo.png"))

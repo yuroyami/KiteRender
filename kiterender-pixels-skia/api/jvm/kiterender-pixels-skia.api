@@ -1,0 +1,7 @@
+public final class io/github/yuroyami/kiterender/pixels/skia/SkiaBitmaps {
+	public static final fun readInto (Lorg/jetbrains/skia/Bitmap;Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)V
+	public static final fun toPixelBuffer (Lorg/jetbrains/skia/Bitmap;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun toSkiaBitmap (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)Lorg/jetbrains/skia/Bitmap;
+	public static final fun toSkiaImage (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)Lorg/jetbrains/skia/Image;
+}
+

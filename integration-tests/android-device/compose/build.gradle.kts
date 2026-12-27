@@ -1,13 +1,13 @@
-// The device tests of kitecanvas-pixels-compose, at its minSdk.
+// The device tests of kiterender-pixels-compose, at its minSdk.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
 }
 
-val kitecanvasVersion = providers.gradleProperty("kitecanvasVersion").get()
+val kiterenderVersion = providers.gradleProperty("kiterenderVersion").get()
 
 android {
-    namespace = "io.github.yuroyami.kitecanvas.devicetest.compose"
+    namespace = "io.github.yuroyami.kiterender.devicetest.compose"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 24
@@ -21,8 +21,8 @@ android {
 }
 
 dependencies {
-    androidTestImplementation("io.github.yuroyami:kitecanvas-pixels-compose:$kitecanvasVersion")
-    androidTestImplementation("io.github.yuroyami:kitecanvas-pixels-testkit:$kitecanvasVersion")
+    androidTestImplementation("io.github.yuroyami:kiterender-pixels-compose:$kiterenderVersion")
+    androidTestImplementation("io.github.yuroyami:kiterender-pixels-testkit:$kiterenderVersion")
     // The tear test shows a LiveImage with Image in a ComponentActivity.
     androidTestImplementation(libs.compose.foundation)
     androidTestImplementation(libs.androidx.activity.compose)

@@ -11,7 +11,7 @@
  * Every function except the layer functions runs on the render thread of the host.
  */
 
-#include "kitecanvas.h"
+#include "kiterender.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -33,9 +33,9 @@
 #define GL_BGRA 0x80E1
 #define GL_UNSIGNED_INT_8_8_8_8_REV 0x8367
 
-#define KC_GL_X11 1
-#define KC_GL_MAC 2
-#define KC_BUFFERS 3
+#define KR_GL_X11 1
+#define KR_GL_MAC 2
+#define KR_BUFFERS 3
 
 /* The GL functions that the host and the test helper call. */
 typedef struct {
@@ -75,7 +75,7 @@ typedef struct {
     _Atomic(void *) shown;
 #endif
     int unused;
-} KcPace;
+} KrPace;
 
 typedef struct {
     int kind;
@@ -90,22 +90,22 @@ typedef struct {
     void *context;
     /* macOS */
     void *cgl;
-    void *surfaces[KC_BUFFERS];
-    unsigned textures[KC_BUFFERS];
+    void *surfaces[KR_BUFFERS];
+    unsigned textures[KR_BUFFERS];
     unsigned depth;
     int next;
     void *frameLayer;
-    KcPace *pace;
+    KrPace *pace;
     /* 1 while this context keeps the display clock running, and the clock at the newest frame. */
     int hasClock;
     long shownTick;
     double shownAt;
-} KcGl;
+} KrGl;
 
 #if defined(__linux__) || defined(__APPLE__)
 
 /* Reads "4.1 Metal - 89.4" or "OpenGL ES 3.2 Mesa" into major and minor. */
-static void readVersion(KcGl *gl) {
+static void readVersion(KrGl *gl) {
     const char *text = gl->gl.getString(GL_VERSION);
     gl->major = 0;
     gl->minor = 0;
@@ -134,7 +134,7 @@ static int loadGl(GlFunctions *gl, void *(*find)(void *library, const char *name
 #endif
 
 /* The context that is current on this thread, for glClearForTest. */
-static _Thread_local KcGl *current;
+static _Thread_local KrGl *current;
 
 #if defined(__linux__)
 
@@ -184,7 +184,7 @@ static int countError(void *display, void *event) {
 }
 
 static void guardErrors(void *display) {
-    kcLock(&handlerLock);
+    krLock(&handlerLock);
     xErrors = 0;
     guardedDisplay = display;
     *(void **)&handlerBefore = x.setErrorHandler((void *)countError);
@@ -196,7 +196,7 @@ static int unguardErrors(void *display) {
     x.setErrorHandler((void *)handlerBefore);
     int errors = xErrors;
     guardedDisplay = NULL;
-    kcUnlock(&handlerLock);
+    krUnlock(&handlerLock);
     return errors;
 }
 
@@ -206,11 +206,11 @@ static void *findGlx(void *library, const char *name) {
 }
 
 static int findX11(void) {
-    if (x.gl != NULL) return KC_OK;
+    if (x.gl != NULL) return KR_OK;
     x.x11 = dlopen("libX11.so.6", RTLD_NOW | RTLD_LOCAL);
     void *gl = dlopen("libGL.so.1", RTLD_NOW | RTLD_LOCAL);
-    if (x.x11 == NULL || gl == NULL) return KC_NO_GL;
-#define FIND(field, library, name) if ((*(void **)&x.field = dlsym(library, name)) == NULL) return KC_NO_GL
+    if (x.x11 == NULL || gl == NULL) return KR_NO_GL;
+#define FIND(field, library, name) if ((*(void **)&x.field = dlsym(library, name)) == NULL) return KR_NO_GL
     FIND(openDisplay, x.x11, "XOpenDisplay");
     FIND(closeDisplay, x.x11, "XCloseDisplay");
     FIND(displayString, x.x11, "XDisplayString");
@@ -231,29 +231,29 @@ static int findX11(void) {
     FIND(getProcAddress, gl, "glXGetProcAddressARB");
 #undef FIND
     x.gl = gl;
-    return KC_OK;
+    return KR_OK;
 }
 
 static int loadX11(void) {
     static atomic_flag lock = ATOMIC_FLAG_INIT;
-    kcLock(&lock);
+    krLock(&lock);
     int result = findX11();
-    kcUnlock(&lock);
+    krUnlock(&lock);
     return result;
 }
 
 /* A GLX context on [window], whose display connection of AWT is [awtDisplay]. */
 static jlong createX11(unsigned long window, void *awtDisplay, int width, int height, int depthBits, int stencilBits) {
     jint loaded = loadX11();
-    if (loaded != KC_OK) return loaded;
+    if (loaded != KR_OK) return loaded;
     void *display = x.openDisplay(x.displayString(awtDisplay));
-    if (display == NULL) return KC_NO_GL;
+    if (display == NULL) return KR_NO_GL;
     // XWindowAttributes starts with six ints, then the Visual pointer.
     void *attributes[32];
     memset(attributes, 0, sizeof(attributes));
     if (x.getWindowAttributes(display, window, attributes) == 0) {
         x.closeDisplay(display);
-        return KC_GL_FAILED;
+        return KR_GL_FAILED;
     }
     unsigned long wanted = x.visualId(*(void **)((char *)attributes + 6 * sizeof(int)));
     static const int configAttributes[] = {
@@ -282,7 +282,7 @@ static jlong createX11(unsigned long window, void *awtDisplay, int width, int he
     if (configs != NULL) x.free(configs);
     if (config == NULL) {
         x.closeDisplay(display);
-        return fits ? KC_NO_DEPTH : KC_NO_GL;
+        return fits ? KR_NO_DEPTH : KR_NO_GL;
     }
     // A failed context would end the process through the default X error handler, so count errors instead.
     guardErrors(display);
@@ -291,17 +291,17 @@ static jlong createX11(unsigned long window, void *awtDisplay, int width, int he
     if (unguardErrors(display) != 0 || !madeCurrent) {
         if (context != NULL) x.destroyContext(display, context);
         x.closeDisplay(display);
-        return KC_GL_FAILED;
+        return KR_GL_FAILED;
     }
-    KcGl *gl = (KcGl *)calloc(1, sizeof(KcGl));
+    KrGl *gl = (KrGl *)calloc(1, sizeof(KrGl));
     if (gl == NULL || !loadGl(&gl->gl, findGlx, x.gl)) {
         free(gl);
         x.makeContextCurrent(display, 0, 0, NULL);
         x.destroyContext(display, context);
         x.closeDisplay(display);
-        return KC_NO_GL;
+        return KR_NO_GL;
     }
-    gl->kind = KC_GL_X11;
+    gl->kind = KR_GL_X11;
     gl->display = display;
     gl->window = window;
     gl->context = context;
@@ -319,9 +319,9 @@ static jlong createX11(unsigned long window, void *awtDisplay, int width, int he
 
 #if defined(__APPLE__)
 
-typedef struct { double x, y, width, height; } KcRect;
-typedef struct { double x, y; } KcPoint;
-typedef struct { double a, b, c, d, tx, ty; } KcTransform;
+typedef struct { double x, y, width, height; } KrRect;
+typedef struct { double x, y; } KrPoint;
+typedef struct { double a, b, c, d, tx, ty; } KrTransform;
 
 static struct {
     void *gl, *ioSurface, *cf;
@@ -358,13 +358,13 @@ static void *findDl(void *library, const char *name) {
 }
 
 static int findMac(void) {
-    if (m.gl != NULL) return KC_OK;
+    if (m.gl != NULL) return KR_OK;
     void *gl = dlopen("/System/Library/Frameworks/OpenGL.framework/OpenGL", RTLD_NOW | RTLD_LOCAL);
     m.ioSurface = dlopen("/System/Library/Frameworks/IOSurface.framework/IOSurface", RTLD_NOW | RTLD_LOCAL);
     m.cf = dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", RTLD_NOW | RTLD_LOCAL);
     void *coreVideo = dlopen("/System/Library/Frameworks/CoreVideo.framework/CoreVideo", RTLD_NOW | RTLD_LOCAL);
-    if (gl == NULL || m.ioSurface == NULL || m.cf == NULL || coreVideo == NULL) return KC_NO_GL;
-#define FIND(field, library, name) if ((*(void **)&m.field = dlsym(library, name)) == NULL) return KC_NO_GL
+    if (gl == NULL || m.ioSurface == NULL || m.cf == NULL || coreVideo == NULL) return KR_NO_GL;
+#define FIND(field, library, name) if ((*(void **)&m.field = dlsym(library, name)) == NULL) return KR_NO_GL
     FIND(choosePixelFormat, gl, "CGLChoosePixelFormat");
     FIND(createContext, gl, "CGLCreateContext");
     FIND(releasePixelFormat, gl, "CGLReleasePixelFormat");
@@ -396,14 +396,14 @@ static int findMac(void) {
     FIND(now, m.cf, "CFAbsoluteTimeGetCurrent");
 #undef FIND
     m.gl = gl;
-    return KC_OK;
+    return KR_OK;
 }
 
 static int loadMac(void) {
     static atomic_flag lock = ATOMIC_FLAG_INIT;
-    kcLock(&lock);
+    krLock(&lock);
     int result = findMac();
-    kcUnlock(&lock);
+    krUnlock(&lock);
     return result;
 }
 
@@ -427,32 +427,32 @@ static void *newSurface(int width, int height) {
     return surface;
 }
 
-static void freeSurfaces(KcGl *gl) {
+static void freeSurfaces(KrGl *gl) {
     if (gl->surfaces[0] == NULL) return;
-    gl->gl.deleteTextures(KC_BUFFERS, gl->textures);
-    for (int i = 0; i < KC_BUFFERS; i++) {
+    gl->gl.deleteTextures(KR_BUFFERS, gl->textures);
+    for (int i = 0; i < KR_BUFFERS; i++) {
         m.release(gl->surfaces[i]);
         gl->surfaces[i] = NULL;
     }
 }
 
-static void attachNext(KcGl *gl) {
+static void attachNext(KrGl *gl) {
     gl->gl.bindFramebuffer(GL_FRAMEBUFFER, gl->framebuffer);
     gl->gl.framebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_RECTANGLE, gl->textures[gl->next], 0);
 }
 
 /* Gives [gl] buffers of a new size. When the system has no memory for them, the old buffers stay. */
-static int allocate(KcGl *gl, int width, int height) {
-    void *surfaces[KC_BUFFERS];
-    for (int i = 0; i < KC_BUFFERS; i++) {
+static int allocate(KrGl *gl, int width, int height) {
+    void *surfaces[KR_BUFFERS];
+    for (int i = 0; i < KR_BUFFERS; i++) {
         surfaces[i] = newSurface(width, height);
         if (surfaces[i] != NULL) continue;
         while (i > 0) m.release(surfaces[--i]);
-        return KC_GL_FAILED;
+        return KR_GL_FAILED;
     }
     freeSurfaces(gl);
-    gl->gl.genTextures(KC_BUFFERS, gl->textures);
-    for (int i = 0; i < KC_BUFFERS; i++) {
+    gl->gl.genTextures(KR_BUFFERS, gl->textures);
+    for (int i = 0; i < KR_BUFFERS; i++) {
         gl->surfaces[i] = surfaces[i];
         gl->gl.bindTexture(GL_TEXTURE_RECTANGLE, gl->textures[i]);
         m.texImageIoSurface(gl->cgl, GL_TEXTURE_RECTANGLE, GL_RGBA, width, height, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV,
@@ -471,15 +471,15 @@ static int allocate(KcGl *gl, int width, int height) {
     gl->height = height;
     gl->next = 0;
     attachNext(gl);
-    return gl->gl.checkFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE ? KC_OK : KC_GL_FAILED;
+    return gl->gl.checkFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE ? KR_OK : KR_GL_FAILED;
 }
 
-static void releasePace(KcPace *pace) {
+static void releasePace(KrPace *pace) {
     if (atomic_fetch_sub(&pace->references, 1) == 1) free(pace);
 }
 
 /* With no tick for this long, the display sleeps or is gone. Frames go on slowly. */
-#define KC_CLOCK_LOST_SECONDS 0.1
+#define KR_CLOCK_LOST_SECONDS 0.1
 
 /* Counts the refreshes of the display, for every context of the process. It runs while a context shows frames. */
 static struct {
@@ -516,34 +516,34 @@ static void stopLink(void) {
     displayClock.link = NULL;
 }
 
-static void useClock(KcGl *gl) {
+static void useClock(KrGl *gl) {
     if (gl->hasClock) return;
     gl->hasClock = 1;
-    kcLock(&displayClock.lock);
+    krLock(&displayClock.lock);
     if (displayClock.users++ == 0) startLink();
-    kcUnlock(&displayClock.lock);
+    krUnlock(&displayClock.lock);
 }
 
-static void leaveClock(KcGl *gl) {
+static void leaveClock(KrGl *gl) {
     if (!gl->hasClock) return;
     gl->hasClock = 0;
-    kcLock(&displayClock.lock);
+    krLock(&displayClock.lock);
     if (--displayClock.users == 0) stopLink();
-    kcUnlock(&displayClock.lock);
+    krUnlock(&displayClock.lock);
 }
 
 /* Returns 1 when the display had a refresh since the newest frame of [gl]. */
-static int refreshed(KcGl *gl) {
+static int refreshed(KrGl *gl) {
     if (!gl->hasClock || atomic_load(&displayClock.ticks) != gl->shownTick) return 1;
     double waited = m.now() - gl->shownAt;
-    if (waited >= 0 && waited < KC_CLOCK_LOST_SECONDS) return 0;
+    if (waited >= 0 && waited < KR_CLOCK_LOST_SECONDS) return 0;
     // The displays can have changed, so a new link starts for the ones that are there now.
-    kcLock(&displayClock.lock);
+    krLock(&displayClock.lock);
     if (atomic_load(&displayClock.ticks) == gl->shownTick) {
         stopLink();
         startLink();
     }
-    kcUnlock(&displayClock.lock);
+    krUnlock(&displayClock.lock);
     return 1;
 }
 
@@ -552,11 +552,11 @@ static int refreshed(KcGl *gl) {
  * for the main thread, the display had no refresh since the newest frame, or the window server still reads
  * every other buffer.
  */
-static int takeFreeBuffer(KcGl *gl) {
+static int takeFreeBuffer(KrGl *gl) {
     if (atomic_load(&gl->pace->waiting) || !refreshed(gl)) return 0;
     void *shown = atomic_load(&gl->pace->shown);
-    for (int i = 0; i < KC_BUFFERS; i++) {
-        int candidate = (gl->next + i) % KC_BUFFERS;
+    for (int i = 0; i < KR_BUFFERS; i++) {
+        int candidate = (gl->next + i) % KR_BUFFERS;
         if (gl->surfaces[candidate] == shown || m.isInUse(gl->surfaces[candidate])) continue;
         gl->next = candidate;
         attachNext(gl);
@@ -566,7 +566,7 @@ static int takeFreeBuffer(KcGl *gl) {
 }
 
 /* Frees the context and everything in [gl]. */
-static void destroyMac(KcGl *gl) {
+static void destroyMac(KrGl *gl) {
     leaveClock(gl);
     m.setCurrentContext(gl->cgl);
     freeSurfaces(gl);
@@ -595,21 +595,21 @@ static void *newContext(int profile) {
 /* A CGL context that draws for the layer [frameLayer]. */
 static jlong createMac(void *frameLayer, int width, int height, int depthBits, int stencilBits) {
     jint loaded = loadMac();
-    if (loaded != KC_OK) return loaded;
+    if (loaded != KR_OK) return loaded;
     void *context = newContext(0x4100 /* GL4 core */);
     if (context == NULL) context = newContext(0x3200 /* 3.2 core */);
-    if (context == NULL) return KC_NO_GL;
+    if (context == NULL) return KR_NO_GL;
     m.setCurrentContext(context);
-    KcGl *gl = (KcGl *)calloc(1, sizeof(KcGl));
-    KcPace *pace = (KcPace *)calloc(1, sizeof(KcPace));
+    KrGl *gl = (KrGl *)calloc(1, sizeof(KrGl));
+    KrPace *pace = (KrPace *)calloc(1, sizeof(KrPace));
     if (gl == NULL || pace == NULL || !loadGl(&gl->gl, findDl, m.gl)) {
         free(gl);
         free(pace);
         m.setCurrentContext(NULL);
         m.destroyContext(context);
-        return KC_NO_GL;
+        return KR_NO_GL;
     }
-    gl->kind = KC_GL_MAC;
+    gl->kind = KR_GL_MAC;
     gl->cgl = context;
     gl->frameLayer = (void *)m.retain(frameLayer);
     gl->gl.genFramebuffers(1, &gl->framebuffer);
@@ -621,7 +621,7 @@ static jlong createMac(void *frameLayer, int width, int height, int depthBits, i
     gl->pace = pace;
     readVersion(gl);
     jint result = allocate(gl, width, height);
-    if (result != KC_OK) {
+    if (result != KR_OK) {
         destroyMac(gl);
         return result;
     }
@@ -633,7 +633,7 @@ static jlong createMac(void *frameLayer, int width, int height, int depthBits, i
 typedef struct {
     void *frameLayer;
     void *surface;
-    KcPace *pace;
+    KrPace *pace;
 } FrameChange;
 
 static void showFrame(void *context) {
@@ -643,17 +643,17 @@ static void showFrame(void *context) {
     ((void (*)(void *, void *, jboolean))m.msgSend)(transaction, m.sel("setDisableActions:"), 1);
     void *superlayer = SEND0(change->frameLayer, "superlayer");
     if (superlayer != NULL) {
-        KcRect bounds;
+        KrRect bounds;
 #if defined(__x86_64__)
         void *stret = dlsym(RTLD_DEFAULT, "objc_msgSend_stret");
-        ((void (*)(KcRect *, void *, void *))stret)(&bounds, superlayer, m.sel("bounds"));
+        ((void (*)(KrRect *, void *, void *))stret)(&bounds, superlayer, m.sel("bounds"));
 #else
-        bounds = ((KcRect(*)(void *, void *))m.msgSend)(superlayer, m.sel("bounds"));
+        bounds = ((KrRect(*)(void *, void *))m.msgSend)(superlayer, m.sel("bounds"));
 #endif
-        KcRect own = { 0, 0, bounds.width, bounds.height };
-        KcPoint centre = { bounds.width / 2, bounds.height / 2 };
-        ((void (*)(void *, void *, KcRect))m.msgSend)(change->frameLayer, m.sel("setBounds:"), own);
-        ((void (*)(void *, void *, KcPoint))m.msgSend)(change->frameLayer, m.sel("setPosition:"), centre);
+        KrRect own = { 0, 0, bounds.width, bounds.height };
+        KrPoint centre = { bounds.width / 2, bounds.height / 2 };
+        ((void (*)(void *, void *, KrRect))m.msgSend)(change->frameLayer, m.sel("setBounds:"), own);
+        ((void (*)(void *, void *, KrPoint))m.msgSend)(change->frameLayer, m.sel("setPosition:"), centre);
     }
     SEND1(change->frameLayer, "setContents:", change->surface);
     SEND0(transaction, "commit");
@@ -665,10 +665,10 @@ static void showFrame(void *context) {
     free(change);
 }
 
-static jint presentMac(KcGl *gl) {
+static jint presentMac(KrGl *gl) {
     gl->gl.flush();
     FrameChange *change = (FrameChange *)malloc(sizeof(FrameChange));
-    if (change == NULL) return KC_GL_FAILED;
+    if (change == NULL) return KR_GL_FAILED;
     change->frameLayer = (void *)m.retain(gl->frameLayer);
     change->surface = (void *)m.retain(gl->surfaces[gl->next]);
     change->pace = gl->pace;
@@ -678,16 +678,16 @@ static jint presentMac(KcGl *gl) {
     useClock(gl);
     gl->shownTick = atomic_load(&displayClock.ticks);
     gl->shownAt = m.now();
-    return KC_OK;
+    return KR_OK;
 }
 
 #endif
 
 /*
  * Creates a context. On Linux [handle] is the X11 window and [display] the Display of AWT. On macOS
- * [handle] is the frame layer of layerCreate. Returns a context address, or a KC_ code below zero.
+ * [handle] is the frame layer of layerCreate. Returns a context address, or a KR_ code below zero.
  */
-KC_EXPORT jlong KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glCreate(
+KR_EXPORT jlong KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glCreate(
     JNIEnv *env, jclass cls, jlong handle, jlong display, jint width, jint height, jint depthBits, jint stencilBits) {
     (void)env;
     (void)cls;
@@ -703,16 +703,16 @@ KC_EXPORT jlong KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_
     (void)height;
     (void)depthBits;
     (void)stencilBits;
-    return KC_NO_GL;
+    return KR_NO_GL;
 #endif
 }
 
 /* 0: framebuffer, 1: major version, 2: minor version, 3: depth bits, 4: stencil bits. */
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glInfo(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glInfo(
     JNIEnv *env, jclass cls, jlong address, jint what) {
     (void)env;
     (void)cls;
-    KcGl *gl = (KcGl *)(intptr_t)address;
+    KrGl *gl = (KrGl *)(intptr_t)address;
     switch (what) {
         case 0: return (jint)gl->framebuffer;
         case 1: return gl->major;
@@ -722,44 +722,44 @@ KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_g
     }
 }
 
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glMakeCurrent(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glMakeCurrent(
     JNIEnv *env, jclass cls, jlong address) {
     (void)env;
     (void)cls;
-    KcGl *gl = (KcGl *)(intptr_t)address;
+    KrGl *gl = (KrGl *)(intptr_t)address;
     current = gl;
 #if defined(__linux__)
-    return x.makeContextCurrent(gl->display, gl->window, gl->window, gl->context) ? KC_OK : KC_GL_FAILED;
+    return x.makeContextCurrent(gl->display, gl->window, gl->window, gl->context) ? KR_OK : KR_GL_FAILED;
 #elif defined(__APPLE__)
-    return m.setCurrentContext(gl->cgl) == 0 ? KC_OK : KC_GL_FAILED;
+    return m.setCurrentContext(gl->cgl) == 0 ? KR_OK : KR_GL_FAILED;
 #else
     (void)gl;
-    return KC_NO_GL;
+    return KR_NO_GL;
 #endif
 }
 
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glResize(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glResize(
     JNIEnv *env, jclass cls, jlong address, jint width, jint height) {
     (void)env;
     (void)cls;
-    KcGl *gl = (KcGl *)(intptr_t)address;
+    KrGl *gl = (KrGl *)(intptr_t)address;
 #if defined(__APPLE__)
     return allocate(gl, width, height);
 #else
     // The window resizes its own framebuffer.
     gl->width = width;
     gl->height = height;
-    return KC_OK;
+    return KR_OK;
 #endif
 }
 
 /* Returns 1 when the client can draw a frame now, and 0 while the display holds every buffer. The context is current. */
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glCanDraw(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glCanDraw(
     JNIEnv *env, jclass cls, jlong address) {
     (void)env;
     (void)cls;
 #if defined(__APPLE__)
-    return takeFreeBuffer((KcGl *)(intptr_t)address);
+    return takeFreeBuffer((KrGl *)(intptr_t)address);
 #else
     // On X11 the swap waits for the display.
     (void)address;
@@ -768,40 +768,40 @@ KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_g
 }
 
 /* No frame came for a while. Stops the display clock until the next frame. */
-KC_EXPORT void KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glRest(
+KR_EXPORT void KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glRest(
     JNIEnv *env, jclass cls, jlong address) {
     (void)env;
     (void)cls;
 #if defined(__APPLE__)
-    leaveClock((KcGl *)(intptr_t)address);
+    leaveClock((KrGl *)(intptr_t)address);
 #else
     (void)address;
 #endif
 }
 
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glPresent(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glPresent(
     JNIEnv *env, jclass cls, jlong address) {
     (void)env;
     (void)cls;
-    KcGl *gl = (KcGl *)(intptr_t)address;
+    KrGl *gl = (KrGl *)(intptr_t)address;
 #if defined(__linux__)
     x.swapBuffers(gl->display, gl->window);
     // Without a DRI driver, as on Xvfb, the swap is an X request in the buffer of this connection.
     x.flush(gl->display);
-    return KC_OK;
+    return KR_OK;
 #elif defined(__APPLE__)
     return presentMac(gl);
 #else
     (void)gl;
-    return KC_NO_GL;
+    return KR_NO_GL;
 #endif
 }
 
-KC_EXPORT void KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glDestroy(
+KR_EXPORT void KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glDestroy(
     JNIEnv *env, jclass cls, jlong address) {
     (void)env;
     (void)cls;
-    KcGl *gl = (KcGl *)(intptr_t)address;
+    KrGl *gl = (KrGl *)(intptr_t)address;
     if (gl == NULL) return;
     if (current == gl) current = NULL;
 #if defined(__linux__)
@@ -821,26 +821,26 @@ KC_EXPORT void KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_g
  * that is flipped, because GL rows go from the bottom up and IOSurface rows from the top down.
  * Returns the container. The frame layer is its first sublayer. 0 on another system.
  */
-KC_EXPORT jlong KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_layerCreate(JNIEnv *env, jclass cls) {
+KR_EXPORT jlong KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_layerCreate(JNIEnv *env, jclass cls) {
     (void)env;
     (void)cls;
 #if defined(__APPLE__)
-    if (loadMac() != KC_OK) return KC_NO_GL;
+    if (loadMac() != KR_OK) return KR_NO_GL;
     void *layerClass = m.getClass("CALayer");
     void *container = SEND0(SEND0(layerClass, "alloc"), "init");
     void *frame = SEND0(SEND0(layerClass, "alloc"), "init");
-    KcTransform flip = { 1, 0, 0, -1, 0, 0 };
-    ((void (*)(void *, void *, KcTransform))m.msgSend)(frame, m.sel("setAffineTransform:"), flip);
+    KrTransform flip = { 1, 0, 0, -1, 0, 0 };
+    ((void (*)(void *, void *, KrTransform))m.msgSend)(frame, m.sel("setAffineTransform:"), flip);
     SEND1(container, "addSublayer:", frame);
     m.release(frame);
     return (jlong)(intptr_t)container;
 #else
-    return KC_NO_GL;
+    return KR_NO_GL;
 #endif
 }
 
 /* The frame layer of a container of layerCreate. */
-KC_EXPORT jlong KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_layerFrame(
+KR_EXPORT jlong KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_layerFrame(
     JNIEnv *env, jclass cls, jlong container) {
     (void)env;
     (void)cls;
@@ -852,7 +852,7 @@ KC_EXPORT jlong KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_
 #endif
 }
 
-KC_EXPORT void KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_layerRelease(
+KR_EXPORT void KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_layerRelease(
     JNIEnv *env, jclass cls, jlong container) {
     (void)env;
     (void)cls;
@@ -867,12 +867,12 @@ KC_EXPORT void KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_l
  * Clears the rectangle (x, y, w, h) of the framebuffer of the context that is current on this thread
  * to [rgb], in GL coordinates. Tests and samples use it, because the JVM has no GL binding.
  */
-KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_glClearForTest(
+KR_EXPORT jint KR_CALL Java_io_github_yuroyami_kiterender_surface_NativeBridge_glClearForTest(
     JNIEnv *env, jclass cls, jint x0, jint y0, jint w, jint h, jint rgb) {
     (void)env;
     (void)cls;
-    KcGl *gl = current;
-    if (gl == NULL || gl->gl.clear == NULL) return KC_NO_GL;
+    KrGl *gl = current;
+    if (gl == NULL || gl->gl.clear == NULL) return KR_NO_GL;
     gl->gl.bindFramebuffer(GL_FRAMEBUFFER, gl->framebuffer);
     gl->gl.viewport(0, 0, gl->width, gl->height);
     gl->gl.enable(GL_SCISSOR_TEST);
@@ -880,5 +880,5 @@ KC_EXPORT jint KC_CALL Java_io_github_yuroyami_kitecanvas_surface_NativeBridge_g
     gl->gl.clearColor(((rgb >> 16) & 0xFF) / 255.0f, ((rgb >> 8) & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f);
     gl->gl.clear(GL_COLOR_BUFFER_BIT);
     gl->gl.disable(GL_SCISSOR_TEST);
-    return KC_OK;
+    return KR_OK;
 }

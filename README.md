@@ -1,4 +1,4 @@
-# KiteCanvas
+# KiteRender
 
 A Kotlin Multiplatform library that puts pixels and drawings on the screen of every platform. It has three layers:
 
@@ -10,7 +10,7 @@ A Kotlin Multiplatform library that puts pixels and drawings on the screen of ev
 <sub>AI tools wrote much of the code, tests and documentation in this project, under the
 direction and review of its author.</sub>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/yuroyami/KiteCanvas/ci.yml?branch=main&label=CI)](https://github.com/yuroyami/KiteCanvas/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/yuroyami/KiteRender/ci.yml?branch=main&label=CI)](https://github.com/yuroyami/KiteRender/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.13.0-4285F4)](https://www.jetbrains.com/compose-multiplatform/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -18,7 +18,7 @@ direction and review of its author.</sub>
 **[Documentation](docs/index.md)**: guide pages for each layer. The API reference builds with `./kotlin do dokkaSite`.
 
 A library that makes pixels needs its own code for each platform image type: `Bitmap.setPixels` on
-Android, `CGImageCreate` on Apple, `Raster` on the JVM, `installPixels` on Skia. KiteCanvas puts that code in one
+Android, `CGImageCreate` on Apple, `Raster` on the JVM, `installPixels` on Skia. KiteRender puts that code in one
 place. You wrap your array as a `PixelBuffer`, and one hand-off function per platform gives the image.
 A hand-off named `as…` shares your array with the image. A hand-off named `to…` copies the pixels.
 
@@ -28,9 +28,9 @@ A hand-off named `as…` shares your array with the image. A hand-off named `to�
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import io.github.yuroyami.kitecanvas.pixels.AlphaKind
-import io.github.yuroyami.kitecanvas.pixels.PixelBuffer
-import io.github.yuroyami.kitecanvas.pixels.compose.toImageBitmap
+import io.github.yuroyami.kiterender.pixels.AlphaKind
+import io.github.yuroyami.kiterender.pixels.PixelBuffer
+import io.github.yuroyami.kiterender.pixels.compose.toImageBitmap
 
 @Composable
 fun Gradient() {
@@ -47,10 +47,10 @@ fun Gradient() {
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.yuroyami:kitecanvas-pixels-compose:0.4.0")
+    implementation("io.github.yuroyami:kiterender-pixels-compose:0.4.0")
 }
 commonTest.dependencies {
-    implementation("io.github.yuroyami:kitecanvas-pixels-testkit:0.4.0")
+    implementation("io.github.yuroyami:kiterender-pixels-testkit:0.4.0")
 }
 ```
 
@@ -58,47 +58,47 @@ A project on the Kotlin Toolchain lists the same coordinates in its `module.yaml
 
 ```yaml
 dependencies:
-  - io.github.yuroyami:kitecanvas-pixels-compose:0.4.0
+  - io.github.yuroyami:kiterender-pixels-compose:0.4.0
 ```
 
 The surface and vector layers are modules of their own. Add them in the same way:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.yuroyami:kitecanvas-surface-compose:0.4.0")
-    implementation("io.github.yuroyami:kitecanvas-vector:0.4.0")
+    implementation("io.github.yuroyami:kiterender-surface-compose:0.4.0")
+    implementation("io.github.yuroyami:kiterender-vector:0.4.0")
 }
 ```
 
 ## Modules
 
-KiteCanvas has three layers. A library gives its result to the layer that fits. All three layers are published.
+KiteRender has three layers. A library gives its result to the layer that fits. All three layers are published.
 
 | Layer | Modules | Job | State |
 |---|---|---|---|
-| Pixels | `kitecanvas-pixels`, `kitecanvas-pixels-testkit`, `kitecanvas-pixels-skia`, `kitecanvas-pixels-compose`, `kitecanvas-pixels-browser` | Turn a pixel buffer into a platform image, and back. | Published. `LiveImage` and the `ImageData` hand-off are experimental. |
-| Surface | `kitecanvas-surface`, `kitecanvas-surface-compose`, `kitecanvas-surface-pixels` | Host a native video or GPU surface in a platform view or in Compose. | Published since 0.2.0. See [Native surfaces](docs/surface.md). |
-| Vector | `kitecanvas-vector` | Draw paths and strokes in plain Kotlin, the same on every target. | Published since 0.3.0, for 21 targets. See [Paths and strokes](docs/vector.md). |
+| Pixels | `kiterender-pixels`, `kiterender-pixels-testkit`, `kiterender-pixels-skia`, `kiterender-pixels-compose`, `kiterender-pixels-browser` | Turn a pixel buffer into a platform image, and back. | Published. `LiveImage` and the `ImageData` hand-off are experimental. |
+| Surface | `kiterender-surface`, `kiterender-surface-compose`, `kiterender-surface-pixels` | Host a native video or GPU surface in a platform view or in Compose. | Published since 0.2.0. See [Native surfaces](docs/surface.md). |
+| Vector | `kiterender-vector` | Draw paths and strokes in plain Kotlin, the same on every target. | Published since 0.3.0, for 21 targets. See [Paths and strokes](docs/vector.md). |
 
 The pixel modules, with the group `io.github.yuroyami`:
 
 | Module | What it does | Targets |
 |---|---|---|
-| `kitecanvas-pixels` | `PixelBuffer`, its layouts and alpha kinds, and the conversions. Hands a buffer to a JVM `BufferedImage`, an Android `Bitmap` and an Apple `CGImage`, and back. Depends on kotlin-stdlib only. | 21: JVM, Android, Apple, Linux, Windows, Android native, JS, wasmJs, wasmWasi |
-| `kitecanvas-pixels-compose` | Hands a buffer to a Compose `ImageBitmap`, and back. `LiveImage` shows frames that change many times per second. | 7: JVM, Android, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, JS, wasmJs |
-| `kitecanvas-pixels-skia` | Hands a buffer to a Skia `Bitmap` or `Image`, and back from a `Bitmap`. | 11: JVM, iOS, macOS, tvOS, Linux, JS, wasmJs |
-| `kitecanvas-pixels-browser` | Hands a buffer to a browser `ImageData`, and back. Experimental. | JS, wasmJs |
-| `kitecanvas-pixels-testkit` | The test pattern and the pixel checks for a library that writes its own hand-off. | The same 21 as `kitecanvas-pixels` |
+| `kiterender-pixels` | `PixelBuffer`, its layouts and alpha kinds, and the conversions. Hands a buffer to a JVM `BufferedImage`, an Android `Bitmap` and an Apple `CGImage`, and back. Depends on kotlin-stdlib only. | 21: JVM, Android, Apple, Linux, Windows, Android native, JS, wasmJs, wasmWasi |
+| `kiterender-pixels-compose` | Hands a buffer to a Compose `ImageBitmap`, and back. `LiveImage` shows frames that change many times per second. | 7: JVM, Android, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, JS, wasmJs |
+| `kiterender-pixels-skia` | Hands a buffer to a Skia `Bitmap` or `Image`, and back from a `Bitmap`. | 11: JVM, iOS, macOS, tvOS, Linux, JS, wasmJs |
+| `kiterender-pixels-browser` | Hands a buffer to a browser `ImageData`, and back. Experimental. | JS, wasmJs |
+| `kiterender-pixels-testkit` | The test pattern and the pixel checks for a library that writes its own hand-off. | The same 21 as `kiterender-pixels` |
 
 The modules of the other two layers:
 
 | Module | What it does | Targets |
 |---|---|---|
-| `kitecanvas-surface` | Hosts a native surface or an OpenGL context in a view of the platform. | 10: JVM, Android, iOS, tvOS, `macosArm64`, JS, wasmJs |
-| `kitecanvas-surface-compose` | Hosts a surface in Compose, with Compose content over it. | 7: JVM, Android, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, JS, wasmJs |
-| `kitecanvas-surface-pixels` | Shows `PixelBuffer` frames on a surface. | The same 10 as `kitecanvas-surface` |
-| `kitecanvas-surface-natives-<platform>` | The JNI library that OpenGL and native window handles need on the JVM. | One artifact for each of six desktop systems |
-| `kitecanvas-vector` | Fills and strokes paths into a `PixelBuffer`. | The same 21 as `kitecanvas-pixels` |
+| `kiterender-surface` | Hosts a native surface or an OpenGL context in a view of the platform. | 10: JVM, Android, iOS, tvOS, `macosArm64`, JS, wasmJs |
+| `kiterender-surface-compose` | Hosts a surface in Compose, with Compose content over it. | 7: JVM, Android, `iosArm64`, `iosSimulatorArm64`, `macosArm64`, JS, wasmJs |
+| `kiterender-surface-pixels` | Shows `PixelBuffer` frames on a surface. | The same 10 as `kiterender-surface` |
+| `kiterender-surface-natives-<platform>` | The JNI library that OpenGL and native window handles need on the JVM. | One artifact for each of six desktop systems |
+| `kiterender-vector` | Fills and strokes paths into a `PixelBuffer`. | The same 21 as `kiterender-pixels` |
 
 [Targets and versions](docs/targets-and-versions.md) lists every target by name.
 
@@ -136,7 +136,7 @@ live.write(frame)
 Image(painter = live.painter, contentDescription = null)
 ```
 
-`LiveImage` needs `@OptIn(ExperimentalKiteCanvasApi::class)`. See [LiveImage](docs/live-image.md).
+`LiveImage` needs `@OptIn(ExperimentalKiteRenderApi::class)`. See [LiveImage](docs/live-image.md).
 
 ### Host a native surface in Compose
 
@@ -180,7 +180,7 @@ The same drawing gives the same pixels on every target. See [Paths and strokes](
 ## Compatibility in 0.x
 
 - `PixelBuffer`, `PixelLayout` and `AlphaKind` stay compatible in every 0.x release.
-- An API marked `@ExperimentalKiteCanvasApi` can change in any release.
+- An API marked `@ExperimentalKiteRenderApi` can change in any release.
 - Any other break comes only in a minor release, such as 0.2.0. Its release notes show the API difference.
 
 [CHANGELOG.md](CHANGELOG.md) lists the changes of each release.
@@ -188,7 +188,7 @@ The same drawing gives the same pixels on every target. See [Paths and strokes](
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) holds the rules for a change and the commands to run before a commit.
-The plan is in the [issues](https://github.com/yuroyami/KiteCanvas/issues).
+The plan is in the [issues](https://github.com/yuroyami/KiteRender/issues).
 
 ## License
 

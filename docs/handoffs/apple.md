@@ -1,6 +1,6 @@
 # Apple: CGImage
 
-Module: `kitecanvas-pixels`, on iOS, macOS, tvOS and watchOS.
+Module: `kiterender-pixels`, on iOS, macOS, tvOS and watchOS.
 
 ```kotlin
 val image = buffer.toCGImage()

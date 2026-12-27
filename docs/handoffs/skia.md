@@ -1,6 +1,6 @@
 # Skia: Bitmap and Image
 
-Module: `kitecanvas-pixels-skia`. It runs where Skiko runs: the JVM desktop, iOS, macOS, tvOS, Linux, JS and wasmJs.
+Module: `kiterender-pixels-skia`. It runs where Skiko runs: the JVM desktop, iOS, macOS, tvOS, Linux, JS and wasmJs.
 
 ```kotlin
 val image: Image = buffer.toSkiaImage()

@@ -3,11 +3,11 @@
 
 The Kotlin Toolchain compiles a library to klibs, but it links no Apple framework. This script runs the
 Kotlin/Native compiler of the toolchain on those klibs, as the Kotlin Gradle plugin does. The framework
-KiteCanvasPixels holds kitecanvas-pixels-compose and exports kitecanvas-pixels and kitecanvas-pixels-skia
-to Swift. It is written to kitecanvas-pixels-compose/build/bin/<platform>/<debug|release>Framework.
+KiteRenderPixels holds kiterender-pixels-compose and exports kiterender-pixels and kiterender-pixels-skia
+to Swift. It is written to kiterender-pixels-compose/build/bin/<platform>/<debug|release>Framework.
 
 Compile the Debug or Release klib of each module for each platform first, one platform for each call:
-  ./kotlin task :kitecanvas-pixels-compose:compileIosSimulatorArm64Debug
+  ./kotlin task :kiterender-pixels-compose:compileIosSimulatorArm64Debug
 
 Usage: python3 scripts/apple_frameworks.py [--platforms iosArm64,iosSimulatorArm64] [--build-type release|debug]
 """
@@ -21,10 +21,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path.home() / ("Library/Caches/JetBrains/Kotlin" if sys.platform == "darwin" else ".cache/JetBrains/Kotlin")
 
-NAME = "KiteCanvasPixels"
-MODULE = "kitecanvas-pixels-compose"
-EXPORT = ["kitecanvas-pixels", "kitecanvas-pixels-skia"]
-# Toolchain platform -> Kotlin/Native target. These are the Apple platforms of kitecanvas-pixels-compose.
+NAME = "KiteRenderPixels"
+MODULE = "kiterender-pixels-compose"
+EXPORT = ["kiterender-pixels", "kiterender-pixels-skia"]
+# Toolchain platform -> Kotlin/Native target. These are the Apple platforms of kiterender-pixels-compose.
 PLATFORMS = {
     "iosArm64": "ios_arm64",
     "iosSimulatorArm64": "ios_simulator_arm64",

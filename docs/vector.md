@@ -1,6 +1,6 @@
 # Paths and strokes
 
-Module: `kitecanvas-vector`.
+Module: `kiterender-vector`.
 
 `RasterSurface` fills and strokes paths into pixels, in plain Kotlin. It needs no platform canvas, so it also runs on a
 server, in a test and on every other of its 21 targets. The same drawing gives the same pixels on each of them. Only `sin` and
@@ -11,7 +11,7 @@ val surface = RasterSurface(width = 48, height = 48)
 val dot = KitePath.Builder().apply { arc(24.0, 24.0, 20.0, 0.0, 360.0); close() }.build()
 surface.fill(dot, Paint.Solid(KiteColor.argb(0xFF2060C0.toInt())))
 surface.stroke(dot, Paint.Solid(KiteColor(1.0, 1.0, 1.0)), StrokeStyle(width = 2.0))
-val image = surface.asPixelBuffer().toImageBitmap() // with kitecanvas-pixels-compose
+val image = surface.asPixelBuffer().toImageBitmap() // with kiterender-pixels-compose
 ```
 
 `x` runs to the right and `y` runs down. One unit is one pixel, unless a call takes a `transform`.

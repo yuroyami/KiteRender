@@ -1,0 +1,148 @@
+# Converts KiteRender pixel buffers to Skia images and back, on every platform that Skiko ships for.
+# It has no Android platform: Compose on Android draws an android.graphics.Bitmap.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - js
+    - wasmJs
+    - iosArm64
+    - iosSimulatorArm64
+    - iosX64
+    - macosArm64
+    - tvosArm64
+    - tvosSimulatorArm64
+    - linuxX64
+    - linuxArm64
+
+apply:
+  - //library.module-template.yaml
+
+# Both are exported: their types are in the public API.
+dependencies:
+  - //kiterender-pixels: exported
+  - $libs.skiko: exported
+
+# The test pattern, the checkerboard and the pixel comparison for the pattern tests.
+test-dependencies:
+  - //kiterender-pixels-testkit
+
+# A module file has no host condition, so all six Skiko native runtimes are listed.
+# Skiko loads the one that matches the host.
+test-dependencies@jvm:
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.macos.x64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
+  - $libs.skiko.awt.runtime.windows.arm64
+
+settings:
+  publishing:
+    pom:
+      name: KiteRender Pixels Skia
+      description: >-
+        Conversions between KiteRender pixel buffers and Skia images, through Skiko.
+
+# Pin the klib name to "io.github.yuroyami:kiterender-pixels-skia", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-pixels-skia ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-pixels-skia ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-pixels-skia, -Xshort-module-name=kiterender-pixels-skia ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-pixels-skia_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-pixels-skia_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@iosX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@tvosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@tvosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+test-settings@linuxX64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+    # The test program links Skiko's Linux library, which calls fontconfig and GLX. The toolchain's
+    # sysroot has neither, so the linker reads them from the host. CI installs them first.
+    linkerOptions: [ -L/usr/lib/x86_64-linux-gnu, -lfontconfig, "-l:libGL.so.1" ]
+
+test-settings@linuxArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiterender-pixels-skia:compile<Platform>Release`.
+    klibPlatforms: [ js, wasmJs, iosArm64, iosSimulatorArm64, iosX64, macosArm64, tvosArm64, tvosSimulatorArm64, linuxX64, linuxArm64 ]
+  dokka:
+    enabled: true
+    moduleName: kiterender-pixels-skia
+    includes: [ Module.md ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KiteRender is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KiteRender/blob/main/kiterender-pixels-skia/src

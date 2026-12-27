@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, tvosArm64, tvosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.yuroyami:kiterender-pixels-skia>
+final fun (io.github.yuroyami.kiterender.pixels/PixelBuffer).io.github.yuroyami.kiterender.pixels.skia/toSkiaBitmap(): org.jetbrains.skia/Bitmap // io.github.yuroyami.kiterender.pixels.skia/toSkiaBitmap|toSkiaBitmap@io.github.yuroyami.kiterender.pixels.PixelBuffer(){}[0]
+final fun (io.github.yuroyami.kiterender.pixels/PixelBuffer).io.github.yuroyami.kiterender.pixels.skia/toSkiaImage(): org.jetbrains.skia/Image // io.github.yuroyami.kiterender.pixels.skia/toSkiaImage|toSkiaImage@io.github.yuroyami.kiterender.pixels.PixelBuffer(){}[0]
+final fun (org.jetbrains.skia/Bitmap).io.github.yuroyami.kiterender.pixels.skia/readInto(io.github.yuroyami.kiterender.pixels/PixelBuffer) // io.github.yuroyami.kiterender.pixels.skia/readInto|readInto@org.jetbrains.skia.Bitmap(io.github.yuroyami.kiterender.pixels.PixelBuffer){}[0]
+final fun (org.jetbrains.skia/Bitmap).io.github.yuroyami.kiterender.pixels.skia/toPixelBuffer(): io.github.yuroyami.kiterender.pixels/PixelBuffer // io.github.yuroyami.kiterender.pixels.skia/toPixelBuffer|toPixelBuffer@org.jetbrains.skia.Bitmap(){}[0]

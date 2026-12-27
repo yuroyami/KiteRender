@@ -58,7 +58,7 @@ jobs:
           key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', '*.module-template.yaml', 'libs.versions.toml', 'build-plugins/**/module.yaml') }}
           restore-keys: kotlin-toolchain-${{ runner.os }}-
 
-      # zig builds the JNI library of the kitecanvas-surface-natives modules.
+      # zig builds the JNI library of the kiterender-surface-natives modules.
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
@@ -80,14 +80,14 @@ jobs:
           sleep 2
           DISPLAY=:99 xcompmgr &
           sleep 1
-          DISPLAY=:99 ./kotlin test -p jvm -m kitecanvas-surface
-          DISPLAY=:99 ./kotlin test -p jvm -m kitecanvas-surface-compose
+          DISPLAY=:99 ./kotlin test -p jvm -m kiterender-surface
+          DISPLAY=:99 ./kotlin test -p jvm -m kiterender-surface-compose
 
       # Robolectric runs the Android tests on the host JVM, with its native graphics.
       - name: Test on Android (host)
         run: |
-          ./kotlin test -p android -m kitecanvas-pixels
-          ./kotlin test -p android -m kitecanvas-pixels-compose
+          ./kotlin test -p android -m kiterender-pixels
+          ./kotlin test -p android -m kiterender-pixels-compose
 
       # A failure means that the public API changed. If the change is intended, run
       # ./kotlin do updateAbi or updateAndroidAbi and commit the api/ files with it.
@@ -120,13 +120,13 @@ jobs:
           restore-keys: kotlin-toolchain-${{ runner.os }}-
 
       # The Skia test program links Skiko's Linux library, which needs fontconfig, FreeType and libGL.
-      # The linker options are in the linuxX64 test settings of kitecanvas-pixels-skia.
+      # The linker options are in the linuxX64 test settings of kiterender-pixels-skia.
       - name: Install the libraries that Skiko links
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig-dev libfreetype-dev libgl1
 
       - name: Test on Linux x64
         run: |
-          for m in kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-pixels-skia kitecanvas-vector; do
+          for m in kiterender-pixels kiterender-pixels-testkit kiterender-pixels-skia kiterender-vector; do
             echo "::group::$m"
             ./kotlin test -p linuxX64 -m "$m"
             echo "::endgroup::"
@@ -135,14 +135,14 @@ jobs:
       # This x64 runner has no arm64 copies of the Skiko libraries, so linuxArm64 compiles the libraries only.
       - name: Compile Linux arm64
         run: |
-          for m in kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-pixels-skia kitecanvas-vector; do
+          for m in kiterender-pixels kiterender-pixels-testkit kiterender-pixels-skia kiterender-vector; do
             ./kotlin task ":$m:compileLinuxArm64Debug"
           done
 
       # The Android native targets run only on a device, so the job compiles them only.
       - name: Compile Android native
         run: |
-          for m in kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-vector; do
+          for m in kiterender-pixels kiterender-pixels-testkit kiterender-vector; do
             for p in AndroidNativeArm32 AndroidNativeArm64 AndroidNativeX64 AndroidNativeX86; do
               ./kotlin task ":$m:compile${p}Debug"
             done
@@ -166,7 +166,7 @@ jobs:
           key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', '*.module-template.yaml', 'libs.versions.toml', 'build-plugins/**/module.yaml') }}
           restore-keys: kotlin-toolchain-${{ runner.os }}-
 
-      # zig builds the JNI library of the kitecanvas-surface-natives modules.
+      # zig builds the JNI library of the kiterender-surface-natives modules.
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
@@ -174,17 +174,17 @@ jobs:
       - name: Test on Windows x64
         shell: cmd
         run: |
-          kotlin.bat test -p mingwX64 -m kitecanvas-pixels || exit /b 1
-          kotlin.bat test -p mingwX64 -m kitecanvas-pixels-testkit || exit /b 1
-          kotlin.bat test -p mingwX64 -m kitecanvas-vector || exit /b 1
+          kotlin.bat test -p mingwX64 -m kiterender-pixels || exit /b 1
+          kotlin.bat test -p mingwX64 -m kiterender-pixels-testkit || exit /b 1
+          kotlin.bat test -p mingwX64 -m kiterender-vector || exit /b 1
 
       # The runner has a desktop, so the overlay tests of KiteSurface click a real window.
       # The window handle tests load the Windows JNI library and fill a real window through its HWND.
       - name: Test the surface host and overlay on the JVM
         shell: cmd
         run: |
-          kotlin.bat test -p jvm -m kitecanvas-surface || exit /b 1
-          kotlin.bat test -p jvm -m kitecanvas-surface-compose || exit /b 1
+          kotlin.bat test -p jvm -m kiterender-surface || exit /b 1
+          kotlin.bat test -p jvm -m kiterender-surface-compose || exit /b 1
 
   apple:
     name: macOS and iOS simulator tests
@@ -207,26 +207,26 @@ jobs:
       - name: Test on macOS and the iOS simulator
         run: |
           for platform in macosArm64 iosSimulatorArm64; do
-            for m in kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-pixels-skia kitecanvas-pixels-compose kitecanvas-vector; do
+            for m in kiterender-pixels kiterender-pixels-testkit kiterender-pixels-skia kiterender-pixels-compose kiterender-vector; do
               echo "::group::$m ($platform)"
               ./kotlin test -p "$platform" -m "$m"
               echo "::endgroup::"
             done
           done
 
-      # zig builds the JNI library of the kitecanvas-surface-natives modules.
+      # zig builds the JNI library of the kiterender-surface-natives modules.
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
 
       # The window handle tests load the macOS JNI library and show a layer over a real canvas.
       - name: Test the surface host on the JVM
-        run: ./kotlin test -p jvm -m kitecanvas-surface
+        run: ./kotlin test -p jvm -m kiterender-surface
 
       # The api job compiles the surface modules for release. Their tests run here on macOS and on the iOS simulator. tvOS shares the UIKit code, and the runner may lack a tvOS runtime, so tvOS is compiled only.
       - name: Test the surface modules on macOS and the iOS simulator, and compile them for tvOS
         run: |
-          for m in kitecanvas-surface kitecanvas-surface-pixels; do
+          for m in kiterender-surface kiterender-surface-pixels; do
             for platform in macosArm64 iosSimulatorArm64; do
               echo "::group::$m ($platform)"
               ./kotlin test -p "$platform" -m "$m"
@@ -242,10 +242,10 @@ jobs:
       # The Compose host of the surface has no macOS test: Compose cannot host an AppKit view there.
       - name: Test the Compose surface module on the iOS simulator, and compile it for the other Apple targets
         run: |
-          ./kotlin test -p iosSimulatorArm64 -m kitecanvas-surface-compose
+          ./kotlin test -p iosSimulatorArm64 -m kiterender-surface-compose
           for task in IosArm64Release MacosArm64Release; do
-            echo "::group::kitecanvas-surface-compose ($task)"
-            ./kotlin task ":kitecanvas-surface-compose:compile$task"
+            echo "::group::kiterender-surface-compose ($task)"
+            ./kotlin task ":kiterender-surface-compose:compile$task"
             echo "::endgroup::"
           done
 
@@ -289,8 +289,8 @@ jobs:
       # The Compose surface module has no browser test, and the api job skips it, so this step compiles it.
       - name: Compile the Compose surface module for the browser
         run: |
-          ./kotlin task :kitecanvas-surface-compose:compileJs
-          ./kotlin task :kitecanvas-surface-compose:compileWasmJs
+          ./kotlin task :kiterender-surface-compose:compileJs
+          ./kotlin task :kiterender-surface-compose:compileWasmJs
 
   api:
     name: Every platform, klib API, framework, published files and consumer
@@ -313,7 +313,7 @@ jobs:
       - name: Check the Maven Central file list against the module files
         run: python3 scripts/check-published.py --central-list
 
-      # zig builds the JNI library of the kitecanvas-surface-natives modules.
+      # zig builds the JNI library of the kiterender-surface-natives modules.
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
@@ -325,15 +325,15 @@ jobs:
       # framework and the publish read them. One module and one platform for each call.
       - name: Compile every platform, one module and one platform at a time
         run: |
-          tasks=$(./kotlin show tasks | sed -nE 's/^task (:kitecanvas-(pixels|surface|vector)[a-z-]*:compile[A-Za-z0-9]+Release)( .*)?$/\1/p' | grep -vE 'Test|AndroidRelease$')
+          tasks=$(./kotlin show tasks | sed -nE 's/^task (:kiterender-(pixels|surface|vector)[a-z-]*:compile[A-Za-z0-9]+Release)( .*)?$/\1/p' | grep -vE 'Test|AndroidRelease$')
           test -n "$tasks"
           for task in $tasks; do
             echo "::group::$task"
             ./kotlin task "$task"
             echo "::endgroup::"
           done
-          for m in kitecanvas-pixels kitecanvas-pixels-testkit kitecanvas-pixels-skia kitecanvas-pixels-compose kitecanvas-pixels-browser \
-            kitecanvas-vector kitecanvas-surface kitecanvas-surface-compose kitecanvas-surface-pixels; do
+          for m in kiterender-pixels kiterender-pixels-testkit kiterender-pixels-skia kiterender-pixels-compose kiterender-pixels-browser \
+            kiterender-vector kiterender-surface kiterender-surface-compose kiterender-surface-pixels; do
             for task in $(./kotlin show tasks | sed -nE "s/^task (:$m:compile(Js|WasmJs|WasmWasi))( .*)?$/\1/p"); do
               ./kotlin task "$task"
             done
@@ -343,9 +343,9 @@ jobs:
       # ./kotlin do updateKlibAbi or updateKlibOnlyAbi and commit the api/ files with it.
       - name: Check the klib API
         run: |
-          ./kotlin check klibAbi klibOnlyAbi -m kitecanvas-pixels -m kitecanvas-pixels-testkit \
-            -m kitecanvas-pixels-skia -m kitecanvas-pixels-compose -m kitecanvas-pixels-browser -m kitecanvas-vector \
-            -m kitecanvas-surface -m kitecanvas-surface-compose -m kitecanvas-surface-pixels
+          ./kotlin check klibAbi klibOnlyAbi -m kiterender-pixels -m kiterender-pixels-testkit \
+            -m kiterender-pixels-skia -m kiterender-pixels-compose -m kiterender-pixels-browser -m kiterender-vector \
+            -m kiterender-surface -m kiterender-surface-compose -m kiterender-surface-pixels
 
       - name: Link the iOS release framework
         run: python3 scripts/apple_frameworks.py --platforms iosArm64 --build-type release
@@ -353,12 +353,12 @@ jobs:
       # Maven Local needs no signing key. The publish writes unsigned files.
       - name: Publish the published modules to the local Maven repository
         run: |
-          ./kotlin publish mavenLocal --non-transitive -m kitecanvas-pixels -m kitecanvas-pixels-testkit \
-            -m kitecanvas-pixels-skia -m kitecanvas-pixels-compose -m kitecanvas-pixels-browser -m kitecanvas-vector \
-            -m kitecanvas-surface -m kitecanvas-surface-compose -m kitecanvas-surface-pixels \
-            -m kitecanvas-surface-natives-linux-arm64 -m kitecanvas-surface-natives-linux-x64 \
-            -m kitecanvas-surface-natives-macos-arm64 -m kitecanvas-surface-natives-macos-x64 \
-            -m kitecanvas-surface-natives-windows-arm64 -m kitecanvas-surface-natives-windows-x64
+          ./kotlin publish mavenLocal --non-transitive -m kiterender-pixels -m kiterender-pixels-testkit \
+            -m kiterender-pixels-skia -m kiterender-pixels-compose -m kiterender-pixels-browser -m kiterender-vector \
+            -m kiterender-surface -m kiterender-surface-compose -m kiterender-surface-pixels \
+            -m kiterender-surface-natives-linux-arm64 -m kiterender-surface-natives-linux-x64 \
+            -m kiterender-surface-natives-macos-arm64 -m kiterender-surface-natives-macos-x64 \
+            -m kiterender-surface-natives-windows-arm64 -m kiterender-surface-natives-windows-x64
 
       - name: Check the published files
         run: python3 scripts/check-published.py
@@ -395,11 +395,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The minSdk of kitecanvas-pixels. kitecanvas-pixels-compose starts at 24, so it sits this one out.
+          # The minSdk of kiterender-pixels. kiterender-pixels-compose starts at 24, so it sits this one out.
           - api: 21
             target: default
             tasks: ':pixels:connectedAndroidTest'
-          # The minSdk of kitecanvas-pixels-compose and of the surface device tests.
+          # The minSdk of kiterender-pixels-compose and of the surface device tests.
           - api: 24
             target: default
             tasks: ':compose:connectedAndroidTest :surface:connectedAndroidTest :surface-compose:connectedAndroidTest :surface-pixels:connectedAndroidTest'
@@ -421,7 +421,7 @@ jobs:
           name: local-maven
           path: build/local-maven
 
-      # The device test build reads the KiteCanvas modules from the local Maven repository.
+      # The device test build reads the KiteRender modules from the local Maven repository.
       - name: Put the published files into the local Maven repository
         run: |
           mkdir -p "$HOME/.m2/repository"

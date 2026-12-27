@@ -1,4 +1,4 @@
-# Kotlin matches the version that KiteCanvas is built with (library.module-template.yaml in the repository root).
+# Kotlin matches the version that KiteRender is built with (library.module-template.yaml in the repository root).
 [versions]
 kotlin = "2.5.0"
 agp = "9.5.3"

@@ -1,4 +1,4 @@
-// The device tests of the Android part of kitecanvas-surface-compose.
+// The device tests of the Android part of kiterender-surface-compose.
 // They use internal code of the modules, so this module compiles their sources directly.
 // Those sources use expect and actual, so this is a multiplatform module with one Android target.
 plugins {
@@ -9,7 +9,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.github.yuroyami.kitecanvas.devicetest.surfacecompose"
+        namespace = "io.github.yuroyami.kiterender.devicetest.surfacecompose"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 24
         withDeviceTestBuilder { sourceSetTreeName = "test" }.configure {
@@ -19,13 +19,13 @@ kotlin {
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
     sourceSets {
         commonMain {
-            kotlin.srcDirs("../../../kitecanvas-surface/src", "../../../kitecanvas-surface-compose/src")
+            kotlin.srcDirs("../../../kiterender-surface/src", "../../../kiterender-surface-compose/src")
             dependencies {
                 implementation(libs.compose.foundation)
             }
         }
         androidMain {
-            kotlin.srcDirs("../../../kitecanvas-surface/src@android", "../../../kitecanvas-surface/src@jvmAndAndroid", "../../../kitecanvas-surface-compose/src@android")
+            kotlin.srcDirs("../../../kiterender-surface/src@android", "../../../kiterender-surface/src@jvmAndAndroid", "../../../kiterender-surface-compose/src@android")
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.activity.compose)

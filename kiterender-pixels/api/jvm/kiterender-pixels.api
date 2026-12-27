@@ -1,0 +1,71 @@
+public final class io/github/yuroyami/kiterender/pixels/AlphaKind : java/lang/Enum {
+	public static final field Opaque Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+	public static final field Premultiplied Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+	public static final field Straight Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+	public static fun values ()[Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+}
+
+public final class io/github/yuroyami/kiterender/pixels/BufferedImages {
+	public static final fun asBufferedImage (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)Ljava/awt/image/BufferedImage;
+	public static final fun asPixelBuffer (Ljava/awt/image/BufferedImage;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun readInto (Ljava/awt/image/BufferedImage;Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)V
+	public static final fun toBufferedImage (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)Ljava/awt/image/BufferedImage;
+	public static final fun toPixelBuffer (Ljava/awt/image/BufferedImage;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+}
+
+public abstract interface annotation class io/github/yuroyami/kiterender/pixels/ExperimentalKiteRenderApi : java/lang/annotation/Annotation {
+}
+
+public final class io/github/yuroyami/kiterender/pixels/PixelBuffer {
+	public static final field Companion Lio/github/yuroyami/kiterender/pixels/PixelBuffer$Companion;
+	public static final fun allocate (IILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun argbAt (II)I
+	public final fun asAlphaKind (Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun getAlphaKind ()Lio/github/yuroyami/kiterender/pixels/AlphaKind;
+	public final fun getBytes ()[B
+	public final fun getHeight ()I
+	public final fun getInts ()[I
+	public final fun getLayout ()Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public final fun getOffset ()I
+	public final fun getRowStride ()I
+	public final fun getWidth ()I
+	public static final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;I)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;II)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;I)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;II)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun subBuffer (IIII)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/yuroyami/kiterender/pixels/PixelBuffer$Companion {
+	public final fun allocate (IILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;I)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofBytes ([BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;II)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static synthetic fun ofBytes$default (Lio/github/yuroyami/kiterender/pixels/PixelBuffer$Companion;[BIILio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;IIILjava/lang/Object;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;I)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public final fun ofInts ([IIILio/github/yuroyami/kiterender/pixels/AlphaKind;II)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+	public static synthetic fun ofInts$default (Lio/github/yuroyami/kiterender/pixels/PixelBuffer$Companion;[IIILio/github/yuroyami/kiterender/pixels/AlphaKind;IIILjava/lang/Object;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+}
+
+public final class io/github/yuroyami/kiterender/pixels/PixelConversions {
+	public static final fun convertInto (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)V
+	public static final fun converted (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;Lio/github/yuroyami/kiterender/pixels/PixelLayout;Lio/github/yuroyami/kiterender/pixels/AlphaKind;)Lio/github/yuroyami/kiterender/pixels/PixelBuffer;
+}
+
+public final class io/github/yuroyami/kiterender/pixels/PixelLayout : java/lang/Enum {
+	public static final field AbgrBytes Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static final field ArgbBytes Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static final field ArgbInt Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static final field BgraBytes Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static final field RgbaBytes Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+	public static fun values ()[Lio/github/yuroyami/kiterender/pixels/PixelLayout;
+}
+

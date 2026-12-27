@@ -1,12 +1,12 @@
 # LiveImage
 
-Module: `kitecanvas-pixels-compose`.
+Module: `kiterender-pixels-compose`.
 
 `LiveImage` is one Compose image that takes new pixels many times per second, for example video frames.
 `toImageBitmap` makes a new image for each call. `LiveImage` keeps one image and copies each new frame into it.
 
 ```kotlin
-@OptIn(ExperimentalKiteCanvasApi::class)
+@OptIn(ExperimentalKiteRenderApi::class)
 @Composable
 fun Player(frames: Flow<PixelBuffer>) {
     val live = remember { LiveImage() }
@@ -103,15 +103,15 @@ in Chrome on a MacBook Air M2 with Skiko 0.156.1:
 
 ## The experimental marker
 
-`@ExperimentalKiteCanvasApi` marks an API that can change in any release, with no notice in the API difference.
+`@ExperimentalKiteRenderApi` marks an API that can change in any release, with no notice in the API difference.
 It marks `LiveImage` and the two [browser hand-offs](handoffs/browser.md).
 
 The marker is an opt-in at the error level, so code that uses a marked API does not compile without an opt-in.
 Opt in on the call site:
 
 ```kotlin
-@OptIn(ExperimentalKiteCanvasApi::class)
+@OptIn(ExperimentalKiteRenderApi::class)
 ```
 
 Or opt in for a whole module with the compiler option
-`-opt-in=io.github.yuroyami.kitecanvas.pixels.ExperimentalKiteCanvasApi`.
+`-opt-in=io.github.yuroyami.kiterender.pixels.ExperimentalKiteRenderApi`.

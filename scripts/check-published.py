@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the files that `./kotlin publish mavenLocal` wrote for the published KiteCanvas modules.
+"""Check the files that `./kotlin publish mavenLocal` wrote for the published KiteRender modules.
 
 It reads each .pom and .module file of the published modules and fails when one of these does not hold:
 
@@ -29,16 +29,16 @@ GROUP = "io.github.yuroyami"
 # The modules of a release, and the minSdk of their Android AAR. None: the module has no Android platform.
 NATIVES = ("macos-arm64", "macos-x64", "linux-x64", "linux-arm64", "windows-x64", "windows-arm64")
 MODULES = {
-    "kitecanvas-pixels": 21,
-    "kitecanvas-pixels-testkit": 21,
-    "kitecanvas-pixels-skia": None,
-    "kitecanvas-pixels-compose": 24,
-    "kitecanvas-pixels-browser": None,
-    "kitecanvas-vector": 21,
-    "kitecanvas-surface": 21,
-    "kitecanvas-surface-compose": 24,
-    "kitecanvas-surface-pixels": 21,
-} | {f"kitecanvas-surface-natives-{n}": None for n in NATIVES}
+    "kiterender-pixels": 21,
+    "kiterender-pixels-testkit": 21,
+    "kiterender-pixels-skia": None,
+    "kiterender-pixels-compose": 24,
+    "kiterender-pixels-browser": None,
+    "kiterender-vector": 21,
+    "kiterender-surface": 21,
+    "kiterender-surface-compose": 24,
+    "kiterender-surface-pixels": 21,
+} | {f"kiterender-surface-natives-{n}": None for n in NATIVES}
 # Modules that are not published yet.
 UNPUBLISHED = ()
 POM = "{http://maven.apache.org/POM/4.0.0}"

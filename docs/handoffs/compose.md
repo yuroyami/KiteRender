@@ -1,6 +1,6 @@
 # Compose: ImageBitmap
 
-Module: `kitecanvas-pixels-compose`. It runs on Android, the JVM desktop, iOS, macOS, JS and wasmJs.
+Module: `kiterender-pixels-compose`. It runs on Android, the JVM desktop, iOS, macOS, JS and wasmJs.
 
 ```kotlin
 @Composable

@@ -1,6 +1,6 @@
 # Android: Bitmap
 
-Module: `kitecanvas-pixels`, on the Android target. Android API 21 and later.
+Module: `kiterender-pixels`, on the Android target. Android API 21 and later.
 
 ```kotlin
 var bitmap: Bitmap? = null

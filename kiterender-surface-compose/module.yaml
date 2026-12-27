@@ -1,0 +1,119 @@
+# Shows a KiteRender surface in Compose.
+# Every target that Compose Multiplatform ships for. It publishes no Intel Apple variants.
+product:
+  type: kmp/lib
+  platforms:
+    - jvm
+    - android
+    - js
+    - wasmJs
+    - iosArm64
+    - iosSimulatorArm64
+    - macosArm64
+
+apply:
+  - //library.module-template.yaml
+  - //compose.module-template.yaml
+
+dependencies:
+  - //kiterender-surface: exported
+  - $libs.compose.foundation
+  # Modifier and Painter are in the public API.
+  - $libs.compose.ui: exported
+
+# The JVM test shows KiteSurface in a real window, so it needs the Skiko runtime.
+# A module file has no host condition, so all six Skiko native runtimes are listed.
+test-dependencies@jvm:
+  - $libs.skiko.awt.runtime.macos.arm64
+  - $libs.skiko.awt.runtime.macos.x64
+  - $libs.skiko.awt.runtime.linux.x64
+  - $libs.skiko.awt.runtime.linux.arm64
+  - $libs.skiko.awt.runtime.windows.x64
+  - $libs.skiko.awt.runtime.windows.arm64
+  # The OpenGL test loads the JNI library of the test machine.
+  - ../kiterender-surface-natives-macos-arm64
+  - ../kiterender-surface-natives-macos-x64
+  - ../kiterender-surface-natives-linux-x64
+  - ../kiterender-surface-natives-linux-arm64
+  - ../kiterender-surface-natives-windows-x64
+  - ../kiterender-surface-natives-windows-arm64
+
+# Compose Multiplatform 1.13.0 needs minSdk 24.
+settings@android:
+  android:
+    minSdk: 24
+
+settings:
+  kotlin:
+    # SurfaceOptions is an expect class. The flag turns off the warning that such classes are Beta.
+    freeCompilerArgs: [ -Xexpect-actual-classes ]
+  android:
+    namespace: io.github.yuroyami.kiterender.surface.compose
+  publishing:
+    pom:
+      name: KiteRender Surface Compose
+      description: >-
+        A Compose Multiplatform host for KiteRender surfaces.
+
+# Pin the klib name to "io.github.yuroyami:kiterender-surface-compose", the group and artifact name.
+# Set it per platform: on @native, it also renames the klibs of shared native code,
+# which must keep their own names.
+settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-surface-compose ]
+
+settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=io.github.yuroyami:kiterender-surface-compose ]
+
+settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface-compose, -Xshort-module-name=kiterender-surface-compose ]
+
+settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface-compose, -Xshort-module-name=kiterender-surface-compose ]
+
+settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=io.github.yuroyami:kiterender-surface-compose, -Xshort-module-name=kiterender-surface-compose ]
+
+# Tests compile into their own klib, which needs a different name. The test blocks name the
+# same platforms as the blocks above, so the toolchain applies them last.
+test-settings@js:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-surface-compose_test ]
+
+test-settings@wasmJs:
+  kotlin:
+    freeCompilerArgs: [ -Xir-module-name=kiterender-surface-compose_test ]
+
+test-settings@iosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface-compose_test, -Xshort-module-name=kiterender-surface-compose_test ]
+
+test-settings@iosSimulatorArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface-compose_test, -Xshort-module-name=kiterender-surface-compose_test ]
+
+test-settings@macosArm64:
+  kotlin:
+    freeCompilerArgs: [ -module-name=kiterender-surface-compose_test, -Xshort-module-name=kiterender-surface-compose_test ]
+
+plugins:
+  abi-check:
+    enabled: true
+    # `./kotlin check androidAbi` reads the Android classes. Run `./kotlin build -p android -m kiterender-surface-compose` first.
+    android: true
+    # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
+    # one platform for each call: `./kotlin task :kiterender-surface-compose:compile<Platform>Release`.
+    klibPlatforms: [ js, wasmJs, iosArm64, iosSimulatorArm64, macosArm64 ]
+  dokka:
+    enabled: true
+    moduleName: kiterender-surface-compose
+    includes: [ Module.md ]
+    platformSourceDirs: [ src@jvm, src@android, src@ios, src@macos, src@web ]
+    customStyleSheets: [ ../docs/api-theme/kite.css ]
+    templatesDir: ../dokka-templates
+    footerMessage: Apache-2.0 · KiteRender is part of the Kite family.
+    sourceLinkUrl: https://github.com/yuroyami/KiteRender/blob/main/kiterender-surface-compose/src

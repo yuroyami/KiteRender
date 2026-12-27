@@ -13,16 +13,16 @@ private class NativePlatform(val zigTarget: String, val fileName: String, val li
 
 // glibc 2.17 keeps the Linux libraries loadable on old distributions.
 private val PLATFORMS = mapOf(
-    "macos-arm64" to NativePlatform("aarch64-macos.11.0", "libkitecanvas.dylib"),
-    "macos-x64" to NativePlatform("x86_64-macos.11.0", "libkitecanvas.dylib"),
-    "linux-x64" to NativePlatform("x86_64-linux-gnu.2.17", "libkitecanvas.so"),
-    "linux-arm64" to NativePlatform("aarch64-linux-gnu.2.17", "libkitecanvas.so"),
-    "windows-x64" to NativePlatform("x86_64-windows-gnu", "kitecanvas.dll", listOf("gdi32", "user32")),
-    "windows-arm64" to NativePlatform("aarch64-windows-gnu", "kitecanvas.dll", listOf("gdi32", "user32")),
+    "macos-arm64" to NativePlatform("aarch64-macos.11.0", "libkiterender.dylib"),
+    "macos-x64" to NativePlatform("x86_64-macos.11.0", "libkiterender.dylib"),
+    "linux-x64" to NativePlatform("x86_64-linux-gnu.2.17", "libkiterender.so"),
+    "linux-arm64" to NativePlatform("aarch64-linux-gnu.2.17", "libkiterender.so"),
+    "windows-x64" to NativePlatform("x86_64-windows-gnu", "kiterender.dll", listOf("gdi32", "user32")),
+    "windows-arm64" to NativePlatform("aarch64-windows-gnu", "kiterender.dll", listOf("gdi32", "user32")),
 )
 
-/** The folder in the jar. NativeLibrary.kt in kitecanvas-surface reads the same path. */
-private const val RESOURCE_ROOT = "io/github/yuroyami/kitecanvas/natives"
+/** The folder in the jar. NativeLibrary.kt in kiterender-surface reads the same path. */
+private const val RESOURCE_ROOT = "io/github/yuroyami/kiterender/natives"
 
 /** Compiles every `.c` file in [sources] into the JNI library of [platform], under [resourcesDir]. */
 @TaskAction
@@ -45,5 +45,5 @@ fun linkNatives(platform: String, zig: String, @Input sources: Path, @Output res
     check(process.waitFor() == 0) { "The $platform JNI library failed to build:\n${command.joinToString(" ")}\n$output" }
     // zig writes an import library and debug files next to a DLL. Only the library ships.
     folder.listFiles().orEmpty().filter { it.name != target.fileName }.forEach { it.delete() }
-    println("[KiteCanvas] $platform: built ${library.name}, ${library.length() / 1024} KiB")
+    println("[KiteRender] $platform: built ${library.name}, ${library.length() / 1024} KiB")
 }

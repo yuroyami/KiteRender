@@ -1,0 +1,17 @@
+# The JNI library of kiterender-surface for linux-arm64. It holds no Kotlin code.
+product: jvm/lib
+
+apply:
+  - //library.module-template.yaml
+
+settings:
+  publishing:
+    pom:
+      name: KiteRender Surface Natives (linux-arm64)
+      description: >-
+        The JNI library of kiterender-surface for linux-arm64. It gives the native window handle of an AWT canvas. No dependencies.
+
+plugins:
+  natives:
+    enabled: true
+    platform: linux-arm64

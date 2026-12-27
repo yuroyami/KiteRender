@@ -27,8 +27,8 @@
             <@version/>
         </div>
         <nav class="kite-nav-links" aria-label="Kite documentation">
-            <a href="https://yuroyami.github.io/KiteCanvas/">Guide</a>
-            <a href="https://github.com/yuroyami/KiteCanvas">GitHub</a>
+            <a href="https://yuroyami.github.io/KiteRender/">Guide</a>
+            <a href="https://github.com/yuroyami/KiteRender">GitHub</a>
         </nav>
         <div class="navigation-controls">
             <@source_set_selector.display/>

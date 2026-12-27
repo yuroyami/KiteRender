@@ -6,19 +6,19 @@ plugins {
     alias(libs.plugins.android.kmp.library)
 }
 
-val kitecanvasVersion = providers.gradleProperty("kitecanvasVersion").get()
+val kiterenderVersion = providers.gradleProperty("kiterenderVersion").get()
 
 kotlin {
     jvm()
     android {
-        namespace = "io.github.yuroyami.kitecanvas.consumer"
+        namespace = "io.github.yuroyami.kiterender.consumer"
         compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 24
     }
     iosArm64()
     wasmJs { browser() }
 
-    // kitecanvas-pixels-skia has every platform here except Android.
+    // kiterender-pixels-skia has every platform here except Android.
     applyDefaultHierarchyTemplate {
         common {
             group("skiko") {
@@ -31,17 +31,17 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.yuroyami:kitecanvas-pixels-compose:$kitecanvasVersion")
-            implementation("io.github.yuroyami:kitecanvas-pixels-testkit:$kitecanvasVersion")
-            implementation("io.github.yuroyami:kitecanvas-surface-compose:$kitecanvasVersion")
-            implementation("io.github.yuroyami:kitecanvas-surface-pixels:$kitecanvasVersion")
-            implementation("io.github.yuroyami:kitecanvas-vector:$kitecanvasVersion")
+            implementation("io.github.yuroyami:kiterender-pixels-compose:$kiterenderVersion")
+            implementation("io.github.yuroyami:kiterender-pixels-testkit:$kiterenderVersion")
+            implementation("io.github.yuroyami:kiterender-surface-compose:$kiterenderVersion")
+            implementation("io.github.yuroyami:kiterender-surface-pixels:$kiterenderVersion")
+            implementation("io.github.yuroyami:kiterender-vector:$kiterenderVersion")
         }
         getByName("skikoMain").dependencies {
-            implementation("io.github.yuroyami:kitecanvas-pixels-skia:$kitecanvasVersion")
+            implementation("io.github.yuroyami:kiterender-pixels-skia:$kiterenderVersion")
         }
         wasmJsMain.dependencies {
-            implementation("io.github.yuroyami:kitecanvas-pixels-browser:$kitecanvasVersion")
+            implementation("io.github.yuroyami:kiterender-pixels-browser:$kiterenderVersion")
         }
     }
 }

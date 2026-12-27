@@ -8,7 +8,7 @@ tasks:
       sources: ${project.rootDir}/native
       resourcesDir: ${taskOutputDir}/resources
 
-# The library goes into the jar under io/github/yuroyami/kitecanvas/natives/<platform>/.
+# The library goes into the jar under io/github/yuroyami/kiterender/natives/<platform>/.
 generated:
   resources:
     - directory: ${tasks.link.action.resourcesDir}

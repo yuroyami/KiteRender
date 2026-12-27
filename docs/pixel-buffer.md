@@ -85,10 +85,10 @@ val part = full.subBuffer(x = 4, y = 2, width = 8, height = 4)
 Every `PixelBuffer` holds 8-bit sRGB pixels, and this never changes. The buffer has no colour space field.
 
 Every hand-off that reads a platform image gives 8-bit sRGB values. Where the platform image is in another colour
-space, the platform converts it while KiteCanvas reads, or the hand-off throws. Each hand-off page says which.
+space, the platform converts it while KiteRender reads, or the hand-off throws. Each hand-off page says which.
 
 Deeper samples or other colour spaces will come as a second buffer type, with hand-off functions of the same names.
 Code that uses `PixelBuffer` today does not change meaning when that type arrives.
 
-See [PixelBuffer](https://yuroyami.github.io/KiteCanvas/api/kitecanvas-pixels/io.github.yuroyami.kitecanvas.pixels/-pixel-buffer/index.html)
+See [PixelBuffer](https://yuroyami.github.io/KiteRender/api/kiterender-pixels/io.github.yuroyami.kiterender.pixels/-pixel-buffer/index.html)
 in the API reference for the full contract.

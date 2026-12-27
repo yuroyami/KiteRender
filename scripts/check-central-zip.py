@@ -3,7 +3,7 @@
 
 The zip must hold each file of the list, each with its .asc, .md5 and .sha1 file, and nothing else.
 Extra checksum files (.sha256, .sha512) are allowed.
-Only the kitecanvas-surface-natives artifacts may hold a native library, and no other POM may name them.
+Only the kiterender-surface-natives artifacts may hold a native library, and no other POM may name them.
 
 Usage: python3 scripts/check-central-zip.py <zip> <version>
 """
@@ -15,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SIDE_FILES = (".asc", ".md5", ".sha1")
 NATIVE_FILES = (".so", ".dylib", ".dll", ".jnilib")
-NATIVES = "kitecanvas-surface-natives-"
+NATIVES = "kiterender-surface-natives-"
 
 
 def native_problems(bundle, names):

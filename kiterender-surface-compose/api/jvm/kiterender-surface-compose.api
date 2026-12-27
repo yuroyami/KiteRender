@@ -1,0 +1,18 @@
+public final class io/github/yuroyami/kiterender/surface/compose/KiteGlSurface_jvmKt {
+	public static final fun KiteGlSurface (Lio/github/yuroyami/kiterender/surface/GlSurfaceClient;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiterender/surface/compose/SurfaceOptions;Lio/github/yuroyami/kiterender/surface/GlOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun getHasGlSurface ()Z
+}
+
+public final class io/github/yuroyami/kiterender/surface/compose/KiteSurface_jvmKt {
+	public static final fun KiteSurface (Lio/github/yuroyami/kiterender/surface/SurfaceClient;Landroidx/compose/ui/Modifier;Lio/github/yuroyami/kiterender/surface/compose/SurfaceOptions;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/yuroyami/kiterender/surface/compose/SurfaceOptions {
+	public static final field $stable I
+	public static final field Companion Lio/github/yuroyami/kiterender/surface/compose/SurfaceOptions$Companion;
+}
+
+public final class io/github/yuroyami/kiterender/surface/compose/SurfaceOptions$Companion {
+	public final fun getDefault ()Lio/github/yuroyami/kiterender/surface/compose/SurfaceOptions;
+}
+

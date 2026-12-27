@@ -1,0 +1,22 @@
+public final class io/github/yuroyami/kiterender/surface/pixels/FrameScale : java/lang/Enum {
+	public static final field Fill Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;
+	public static final field Fit Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;
+	public static fun values ()[Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;
+}
+
+public final class io/github/yuroyami/kiterender/surface/pixels/PixelSurfaceClient : io/github/yuroyami/kiterender/surface/SurfaceClient, java/lang/AutoCloseable {
+	public fun <init> ()V
+	public fun <init> (Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;)V
+	public synthetic fun <init> (Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun getDrawsWithCanvas ()Z
+	public final fun getScale ()Lio/github/yuroyami/kiterender/surface/pixels/FrameScale;
+	public fun onSurfaceGone (Ljava/awt/Canvas;)V
+	public fun onSurfaceReady (Ljava/awt/Canvas;Lio/github/yuroyami/kiterender/surface/SurfaceSize;)V
+	public fun onSurfaceRedrawNeeded (Ljava/awt/Canvas;)V
+	public fun onSurfaceResized (Ljava/awt/Canvas;Lio/github/yuroyami/kiterender/surface/SurfaceSize;)V
+	public final fun write (Lio/github/yuroyami/kiterender/pixels/PixelBuffer;)V
+}
+

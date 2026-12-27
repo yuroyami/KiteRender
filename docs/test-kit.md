@@ -1,9 +1,9 @@
 # The test kit
 
-Module: `kitecanvas-pixels-testkit`. Add it as a test dependency.
+Module: `kiterender-pixels-testkit`. Add it as a test dependency.
 
 This page is for a library author who writes a hand-off between a `PixelBuffer` and an image type.
-The test kit is the same set of helpers that the KiteCanvas hand-off tests use.
+The test kit is the same set of helpers that the KiteRender hand-off tests use.
 
 ```kotlin
 @Test
