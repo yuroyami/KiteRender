@@ -35,6 +35,7 @@ import platform.gles3.glCheckFramebufferStatus
 import platform.gles3.glDeleteFramebuffers
 import platform.gles3.glDeleteRenderbuffers
 import platform.gles3.glFinish
+import platform.gles3.glFlush
 import platform.gles3.glFramebufferRenderbuffer
 import platform.gles3.glGenFramebuffers
 import platform.gles3.glGenRenderbuffers
@@ -60,6 +61,9 @@ import platform.darwin.NSObjectProtocol
  * app enters the background, and draws again when it comes back to the foreground. A context that would
  * start in the background starts when the app comes back. A client that loses its context in the
  * background gets [GlSurfaceClient.onContextGone] with `isCurrent = false`.
+ *
+ * The view takes its buffers from the layer on the main thread. The first frame, and the first frame of a new
+ * size, wait until the main thread is free.
  *
  * Native code of a client finds the GL functions with `dlsym` in
  * `/System/Library/Frameworks/OpenGLES.framework/OpenGLES`.
@@ -127,7 +131,8 @@ internal class EaglGlClient(private val client: GlSurfaceClient, private val opt
     override fun onSurfaceReady(surface: CALayer, size: SurfaceSize) {
         watchTheApp()
         loops.ready(surface, size, paused = isAppInBackground()) {
-            GlRenderLoop(client, WorkerRenderThread("KiteGlUIView"), EaglGlBackend(surface as CAEAGLLayer, options))
+            val thread = WorkerRenderThread("KiteGlUIView")
+            GlRenderLoop(client, thread, EaglGlBackend(surface as CAEAGLLayer, options, thread::runOnMain))
         }
     }
 
@@ -150,9 +155,16 @@ internal class EaglGlClient(private val client: GlSurfaceClient, private val opt
     }
 }
 
-/** A [GlBackend] with an `EAGLContext` that draws into a `CAEAGLLayer`. */
+/**
+ * A [GlBackend] with an `EAGLContext` that draws into a `CAEAGLLayer`.
+ * [runOnMain] runs a task on the main thread and waits until it returns.
+ */
 @OptIn(ExperimentalForeignApi::class)
-internal class EaglGlBackend(private val layer: CAEAGLLayer, private val options: GlOptions) : GlBackend {
+internal class EaglGlBackend(
+    private val layer: CAEAGLLayer,
+    private val options: GlOptions,
+    private val runOnMain: (() -> Unit) -> Unit,
+) : GlBackend {
 
     private var context: EAGLContext? = null
     private var colour = 0u
@@ -204,8 +216,25 @@ internal class EaglGlBackend(private val layer: CAEAGLLayer, private val options
             glBindRenderbuffer(GL_RENDERBUFFER.toUInt(), depth)
             glRenderbufferStorage(GL_RENDERBUFFER.toUInt(), format.toUInt(), widthPx, heightPx)
         }
-        glBindRenderbuffer(GL_RENDERBUFFER.toUInt(), colour)
-        check(context!!.renderbufferStorage(GL_RENDERBUFFER.toULong(), layer)) { "renderbufferStorage failed" }
+        // The call commits the layers of the whole window, and that can run the layout of any view. UIKit ends an app
+        // that runs a layout outside the main thread. A context is current on one thread at a time.
+        val context = context!!
+        var stored = false
+        glFlush()
+        EAGLContext.setCurrentContext(null)
+        try {
+            runOnMain {
+                val before = EAGLContext.currentContext()
+                EAGLContext.setCurrentContext(context)
+                glBindRenderbuffer(GL_RENDERBUFFER.toUInt(), colour)
+                stored = context.renderbufferStorage(GL_RENDERBUFFER.toULong(), layer)
+                glFlush()
+                EAGLContext.setCurrentContext(before)
+            }
+        } finally {
+            makeCurrent()
+        }
+        check(stored) { "renderbufferStorage failed" }
     }
 
     override fun resize(widthPx: Int, heightPx: Int): Unit = storage(widthPx, heightPx)

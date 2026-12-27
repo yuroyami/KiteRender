@@ -4,13 +4,21 @@
 
 package io.github.yuroyami.kitecanvas.surface
 
+import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.UByteVar
 import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
+import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSDate
 import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSRunLoop
+import platform.Foundation.NSThread
+import platform.Foundation.dateWithTimeIntervalSinceNow
+import platform.Foundation.runUntilDate
+import platform.QuartzCore.CAEAGLLayer
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIWindow
@@ -78,7 +86,8 @@ class KiteGlUIViewTest {
     private fun awaitTrue(what: String, condition: () -> Boolean) {
         repeat(500) {
             if (condition()) return
-            usleep(10_000u)
+            // The view needs the main thread to make its buffers.
+            NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.01))
         }
         assertTrue(condition(), what)
     }
@@ -122,6 +131,63 @@ class KiteGlUIViewTest {
         }
         view.removeFromSuperview()
         assertEquals(1, client.gone.load())
+    }
+
+    /** Counts the times that OpenGL ES asks for its size, on the main thread and on others. */
+    private class RecordingLayer : CAEAGLLayer() {
+        val onMain = AtomicInt(0)
+        val offMain = AtomicInt(0)
+
+        override fun bounds(): CValue<CGRect> {
+            if (NSThread.isMainThread) onMain += 1 else offMain += 1
+            return super.bounds()
+        }
+    }
+
+    // Taking the buffers commits the layers of the window. UIKit ends an app that runs a layout outside the main thread.
+    @Test
+    fun theBuffersComeFromTheLayerOnTheMainThread() {
+        val layer = RecordingLayer()
+        layer.setFrame(CGRectMake(0.0, 0.0, 32.0, 32.0))
+        val client = Clearing(continuous = true)
+        val host = EaglGlClient(client, GlOptions())
+        host.onSurfaceReady(layer, SurfaceSize(32, 32))
+        awaitTrue("no frame") { client.frames.load() > 0 }
+        layer.setFrame(CGRectMake(0.0, 0.0, 16.0, 16.0))
+        layer.onMain.store(0)
+        host.onSurfaceResized(layer, SurfaceSize(16, 16))
+        awaitTrue("no new size") { host.loop?.widthPx == 16 }
+        host.onSurfaceGone(layer)
+        assertEquals(0, layer.offMain.load(), "the render thread read the layer")
+        assertTrue(layer.onMain.load() > 0, "nothing read the layer for the new size")
+        assertEquals(0x00FF00, client.middle.load())
+    }
+
+    @Test
+    fun aViewThatGoesBeforeItsFirstFrameDoesNotHang() {
+        repeat(20) {
+            val client = Clearing(continuous = true)
+            val (_, view) = show(client)
+            if (it % 2 == 1) view.setFrame(CGRectMake(0.0, 0.0, 16.0, 16.0))
+            view.layoutIfNeeded()
+            view.removeFromSuperview()
+            assertEquals(client.ready.load(), client.gone.load())
+        }
+    }
+
+    @Test
+    fun aNewSizeGivesAFrameOfThatSize() {
+        val client = Clearing(continuous = true)
+        val (_, view) = show(client)
+        awaitTrue("no frame") { client.frames.load() > 0 }
+        view.setFrame(CGRectMake(0.0, 0.0, 16.0, 24.0))
+        view.layoutIfNeeded()
+        val scale = view.contentScaleFactor
+        awaitTrue("no new size") { view.loopForTest?.let { it.widthPx == (16 * scale).toInt() && it.heightPx == (24 * scale).toInt() } == true }
+        val before = client.frames.load()
+        awaitTrue("no frame after the new size") { client.frames.load() > before + 2 }
+        assertEquals(0x00FF00, client.middle.load())
+        view.removeFromSuperview()
     }
 
     private val realAnswer = isAppInBackground

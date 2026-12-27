@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `KiteGlUIView` takes its buffers from the layer on the main thread. On iOS and tvOS, an app with a pending layout crashed
+  when the view started, with "Modifications to the layout engine must not be performed from a background thread".
+
 ## 0.4.0 - 2026-12-22
 
 - A layer inside a knockout layer replaces the earlier paints by its shape. Its alpha and its mask now change the
