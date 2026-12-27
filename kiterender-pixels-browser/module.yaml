@@ -50,6 +50,8 @@ test-settings@wasmJs:
 
 # abi-check needs a JVM platform, so this module uses klib-abi-check.
 plugins:
+  # Publishes the JS, Wasm and native code of the module as one Kotlin Archive (KAR).
+  kar-publish: enabled
   klib-abi-check:
     enabled: true
     # `./kotlin check klibOnlyAbi` reads the klib of each of these platforms. Compile each one first,

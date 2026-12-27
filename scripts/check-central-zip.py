@@ -3,17 +3,24 @@
 
 The zip must hold each file of the list, each with its .asc, .md5 and .sha1 file, and nothing else.
 Extra checksum files (.sha256, .sha512) are allowed.
+Each Kotlin Archive (.kar.xz) must hold a klib for each web and native platform in the module.yaml of its module, and
+no other klib.
 Only the kiterender-surface-natives artifacts may hold a native library, and no other POM may name them.
 
 Usage: python3 scripts/check-central-zip.py <zip> <version>
 """
 from pathlib import Path
 import io
+import lzma
+import re
 import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDE_FILES = (".asc", ".md5", ".sha1")
+EXTRA_CHECKSUMS = (".sha256", ".sha512")
+# The platforms that a KAR does not hold. Each one has an artifact of its own.
+SEPARATE = {"jvm", "android"}
 NATIVE_FILES = (".so", ".dylib", ".dll", ".jnilib")
 NATIVES = "kiterender-surface-natives-"
 
@@ -30,7 +37,24 @@ def native_problems(bundle, names):
         elif name.endswith((".pom", ".module")) and NATIVES in bundle.read(name).decode("utf-8", "replace"):
             problems.append(f"{name} names a natives artifact, so a user of it gets native code")
     return problems
-EXTRA_CHECKSUMS = (".sha256", ".sha512")
+
+
+def kar_problems(bundle, names):
+    """Differences between the klibs in each KAR, a zip file inside an XZ stream, and the platforms of its module."""
+    problems = []
+    for name in sorted(n for n in names if n.endswith(".kar.xz")):
+        module = name.split("/")[-3]
+        text = (ROOT / module / "module.yaml").read_text()
+        block = re.search(r"(?m)^  platforms:\n((?:    - .*\n)+)", text)
+        if not block:
+            problems.append(f"{module}/module.yaml has no platform list")
+            continue
+        expected = set(re.findall(r"- (\w+)", block.group(1))) - SEPARATE
+        with zipfile.ZipFile(io.BytesIO(lzma.decompress(bundle.read(name)))) as kar:
+            found = {n.split("/")[1] for n in kar.namelist() if re.fullmatch(r"platform/\w+/default/manifest", n)}
+        problems += [f"{module}: the KAR has no klib for {p}" for p in sorted(expected - found)]
+        problems += [f"{module}: the KAR has a klib for {p}, which module.yaml does not name" for p in sorted(found - expected)]
+    return problems
 
 
 def main():
@@ -45,7 +69,7 @@ def main():
     }
     with zipfile.ZipFile(zip_path) as bundle:
         names = {n for n in bundle.namelist() if not n.endswith("/")}
-        natives = native_problems(bundle, names)
+        contents = native_problems(bundle, names) + kar_problems(bundle, names)
     side = {n for n in names if n.endswith(SIDE_FILES + EXTRA_CHECKSUMS)}
     base = names - side
     errors = []
@@ -53,7 +77,7 @@ def main():
     errors += [f"not in scripts/central-files.txt: {n}" for n in sorted(base - expected)]
     for name in sorted(base):
         errors += [f"no {s} file for {name}" for s in SIDE_FILES if name + s not in names]
-    errors += natives
+    errors += contents
     if errors:
         print(f"{zip_path} does not match scripts/central-files.txt ({len(errors)} problems):", file=sys.stderr)
         for error in errors:

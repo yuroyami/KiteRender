@@ -101,6 +101,8 @@ test-settings@macosArm64:
     freeCompilerArgs: [ -module-name=kiterender-surface-compose_test, -Xshort-module-name=kiterender-surface-compose_test ]
 
 plugins:
+  # Publishes the JS, Wasm and native code of the module as one Kotlin Archive (KAR).
+  kar-publish: enabled
   abi-check:
     enabled: true
     # `./kotlin check androidAbi` reads the Android classes. Run `./kotlin build -p android -m kiterender-surface-compose` first.

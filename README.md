@@ -45,12 +45,18 @@ fun Gradient() {
 
 ## Install
 
+KiteRender had the name KiteCanvas up to version 0.4.0. The [changelog](CHANGELOG.md) shows how to move a project to the
+new name.
+
+You need Kotlin 2.5.0 or later in Gradle, or Kotlin Toolchain 0.15.0 or later. The library is published as a Kotlin Archive
+(KAR), one file for all web and native platforms, and older versions cannot read that format.
+
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.yuroyami:kiterender-pixels-compose:0.4.0")
+    implementation("io.github.yuroyami:kiterender-pixels-compose:0.5.0")
 }
 commonTest.dependencies {
-    implementation("io.github.yuroyami:kiterender-pixels-testkit:0.4.0")
+    implementation("io.github.yuroyami:kiterender-pixels-testkit:0.5.0")
 }
 ```
 
@@ -58,15 +64,15 @@ A project on the Kotlin Toolchain lists the same coordinates in its `module.yaml
 
 ```yaml
 dependencies:
-  - io.github.yuroyami:kiterender-pixels-compose:0.4.0
+  - io.github.yuroyami:kiterender-pixels-compose:0.5.0
 ```
 
 The surface and vector layers are modules of their own. Add them in the same way:
 
 ```kotlin
 commonMain.dependencies {
-    implementation("io.github.yuroyami:kiterender-surface-compose:0.4.0")
-    implementation("io.github.yuroyami:kiterender-vector:0.4.0")
+    implementation("io.github.yuroyami:kiterender-surface-compose:0.5.0")
+    implementation("io.github.yuroyami:kiterender-vector:0.5.0")
 }
 ```
 

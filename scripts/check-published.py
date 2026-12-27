@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Check the files that `./kotlin publish mavenLocal` wrote for the published KiteRender modules.
+"""Check the files of the published KiteRender modules in a local Maven repository.
+
+A multiplatform module is published as a Kotlin Archive (KAR): one .kar.xz file for all web and native platforms.
+Its JVM and Android code are artifacts of their own. `./kotlin do publishKarToMavenLocal` writes these files, and
+`./kotlin publish mavenLocal` writes the surface-natives modules, which hold no Kotlin code.
 
 It reads each .pom and .module file of the published modules and fails when one of these does not hold:
 
-- Every platform of the module has its artifact, and every artifact has its .pom and .module file.
+- Every artifact of the module is there, and every artifact has its .pom and .module file.
+- The .module file of a KAR has a variant for each web and native platform, and the .kar.xz file is there.
 - The version of each file equals the version of the build.
 - Each POM has the fields that Maven Central asks for: name, description, URL, licence, developer and SCM.
-- Each dependency that a module.yaml marks `exported` is in the POM of each platform at compile scope.
+- Each dependency that a module.yaml marks `exported` reaches the users of each platform: at compile scope in the POM of
+  the JVM and Android artifacts, and in the API variant of each platform of the KAR.
 - No file names `components-resources`.
 - The manifest of each Compose AAR says minSdk 24. The other AARs say 21.
 
@@ -14,7 +20,7 @@ Usage: python3 scripts/check-published.py [--repository <Maven folder>] [--versi
 The defaults are ~/.m2/repository and the version in library.module-template.yaml.
 
 With --central-list it publishes nothing and reads no Maven folder. It checks that scripts/central-files.txt
-names one artifact for each platform in the module.yaml of each published module, and no other artifact.
+names the artifacts of each published module, and no other artifact.
 """
 import argparse
 from pathlib import Path
@@ -41,6 +47,8 @@ MODULES = {
 } | {f"kiterender-surface-natives-{n}": None for n in NATIVES}
 # Modules that are not published yet.
 UNPUBLISHED = ()
+# The platforms that a KAR does not hold. Each one has an artifact of its own.
+SEPARATE = ("jvm", "android")
 POM = "{http://maven.apache.org/POM/4.0.0}"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
@@ -156,13 +164,34 @@ def check_aar(path, min_sdk):
         fail(f"{path}: minSdk {found}, not {min_sdk}")
 
 
-def artifact_suffix(platform):
-    """The artifact suffix of a platform, as the Kotlin Toolchain 0.15.0 publishes it."""
-    return {"wasmJs": "wasm-js", "wasmWasi": "wasm-wasi"}.get(platform, platform.lower())
+def artifacts(module):
+    """The artifacts of [module] as {platform or None: name}. None is the root artifact, which holds the KAR."""
+    return {None: module} | {p: f"{module}-{p}" for p in platforms(module) if p in SEPARATE}
+
+
+def check_kar_variants(data, module, packed, exports, folder, version):
+    """The root .module file of a KAR: one API variant for each platform in the archive, with the exported dependencies."""
+    if not (folder / f"{module}-{version}.kar.xz").is_file():
+        fail(f"{module} {version}: no .kar.xz file in {folder}")
+    variants = {v["name"]: v for v in data.get("variants", [])}
+    for platform in packed:
+        variant = variants.get(f"{platform}ApiElements-published")
+        if variant is None:
+            fail(f"{module}: the root .module file has no variant for {platform}")
+            continue
+        names = {(d["group"], d["module"]) for d in variant.get("dependencies", [])}
+        for group, name in exports.get(None, []) + exports.get(platform, []):
+            if (group, name) not in names:
+                fail(f"{module}: the {platform} variant does not export {group}:{name}")
+
+
+def platforms_or_none(artifact):
+    """The platforms of a published module, or None for an artifact that belongs to one platform of a module."""
+    return platforms(artifact) if artifact in MODULES else None
 
 
 def check_central_list():
-    """Compares the artifacts of scripts/central-files.txt with the platforms of each published module.yaml."""
+    """Compares the artifacts of scripts/central-files.txt with the module.yaml of each published module."""
     path = ROOT / "scripts/central-files.txt"
     lines = [l.strip() for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
     prefix = GROUP.replace(".", "/") + "/"
@@ -175,21 +204,23 @@ def check_central_list():
         listed.setdefault(artifact, set()).add(line.rsplit("/", 1)[1].replace(f"{artifact}-{{version}}", ""))
     expected = set()
     for module in MODULES:
-        expected |= {module} | {f"{module}-{artifact_suffix(p)}" for p in platforms(module)}
+        expected |= set(artifacts(module).values())
     for artifact in sorted(expected - listed.keys()):
-        fail(f"{path.name}: no files for {artifact}, but its module.yaml has the platform")
+        fail(f"{path.name}: no files for {artifact}, but a published module.yaml makes this artifact")
     for artifact in sorted(listed.keys() - expected):
-        fail(f"{path.name}: {artifact} is listed, but no published module.yaml has its platform")
+        fail(f"{path.name}: {artifact} is listed, but no published module.yaml makes it")
     for artifact in sorted(expected & listed.keys()):
         for kind in (".pom", ".module", "-sources.jar"):
             if kind not in listed[artifact]:
                 fail(f"{path.name}: {artifact} has no {kind} file")
+        if platforms_or_none(artifact) and ".kar.xz" not in listed[artifact]:
+            fail(f"{path.name}: {artifact} has no .kar.xz file")
     if errors:
         print(f"{path.name} does not match the module files ({len(errors)} problems):", file=sys.stderr)
         for error in errors:
             print(f"  {error}", file=sys.stderr)
         sys.exit(1)
-    print(f"{path.name} matches the platforms of {len(MODULES)} modules: {len(expected)} artifacts")
+    print(f"{path.name} matches the module files of {len(MODULES)} modules: {len(expected)} artifacts")
 
 
 def main():
@@ -208,11 +239,9 @@ def main():
     checked = 0
     for module, min_sdk in MODULES.items():
         exports = exported(module, libraries)
-        module_platforms = platforms(module)
-        # The root artifact holds the common metadata. Each platform has an artifact of its own.
-        artifacts = {None: module} | {p: f"{module}-{artifact_suffix(p)}" for p in module_platforms}
-        root_variants = set()
-        for platform, artifact in artifacts.items():
+        packed = [p for p in platforms(module) if p not in SEPARATE]
+        names = artifacts(module)
+        for platform, artifact in names.items():
             folder = base / artifact / version
             pom_path = folder / f"{artifact}-{version}.pom"
             module_path = folder / f"{artifact}-{version}.module"
@@ -226,12 +255,12 @@ def main():
             dependencies = check_pom(pom_path, artifact, version)
             data = check_gradle_module(module_path, version)
             if platform is None:
-                if data:
-                    root_variants = {v.get("available-at", {}).get("module") for v in data.get("variants", [])}
+                if data and packed:
+                    check_kar_variants(data, module, packed, exports, folder, version)
+                    linked = {v.get("available-at", {}).get("module") for v in data.get("variants", [])}
+                    for other in sorted(set(names.values()) - {module} - linked):
+                        fail(f"{module}: the root .module file does not point at {other}")
                 continue
-            missing = sorted(set(artifacts.values()) - {module} - root_variants)
-            if missing and platform == module_platforms[0]:
-                fail(f"{module}: the root .module file points at no variant of {', '.join(missing)}")
             for group, name in exports.get(None, []) + exports.get(platform, []):
                 # The POM of a platform names the platform artifact of a multiplatform library.
                 matches = [d for d in dependencies if d[0] == group and (d[1] == name or d[1].startswith(name + "-"))]

@@ -104,30 +104,38 @@ jobs:
           # shellcheck disable=SC2086
           ./kotlin check klibAbi klibOnlyAbi $args
 
-      # Each module.yaml names its modules with -m, so the publish takes exactly the modules of MODULES.
+      # The publish takes exactly the modules of MODULES. The kar-publish plugin packs a multiplatform module as a
+      # Kotlin Archive (KAR). A natives module holds only a JNI library, so the toolchain publishes it as it is.
       - name: List the modules for the toolchain
         id: modules
         run: |
-          args=""
+          kar=""
+          natives=""
           for m in $MODULES; do
             test -f "$m/module.yaml" || { echo "::error::$m has no module.yaml"; exit 1; }
-            args="$args -m $m"
+            case $m in
+              kiterender-surface-natives-*) natives="$natives -m $m" ;;
+              *) kar="$kar -m $m" ;;
+            esac
           done
-          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "kar=$kar" >> "$GITHUB_OUTPUT"
+          echo "natives=$natives" >> "$GITHUB_OUTPUT"
 
-      # Every run first publishes to Maven Local, signed, and checks what a user would get.
+      # Every run first publishes to Maven Local and checks what a user would get.
       # Only files that pass go to Maven Central.
-      - name: Build and sign into Maven Local
+      - name: Publish to Maven Local
         env:
           KOTLIN_TOOLCHAIN_SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           KOTLIN_TOOLCHAIN_SIGNING_KEY_PASSPHRASE: ${{ secrets.SIGNING_KEY_PASSWORD }}
         # shellcheck disable=SC2086
-        run: ./kotlin publish mavenLocal --non-transitive ${{ steps.modules.outputs.args }}
+        run: |
+          ./kotlin do publishKarToMavenLocal ${{ steps.modules.outputs.kar }}
+          ./kotlin publish mavenLocal --non-transitive ${{ steps.modules.outputs.natives }}
 
       - name: Check the published files
         run: python3 scripts/check-published.py --version "${{ steps.version.outputs.version }}"
 
-      # The toolchain zips each module on its own and would upload one deployment for each module. The
+      # The plugin and the toolchain zip each module on its own, which would make one deployment for each module. The
       # script merges the zips into one, so Central checks the whole release and publishes all of it or nothing.
       - name: Build the Maven Central zip
         env:

@@ -1,6 +1,7 @@
 modules:
   - build-plugins/abi-check
   - build-plugins/dokka
+  - build-plugins/kar-publish
   - build-plugins/klib-abi-check
   - build-plugins/natives
   - kiterender-pixels
@@ -19,8 +20,10 @@ modules:
   - kiterender-surface-pixels
   - kiterender-vector
 
+# build-plugins/kar-publish is an exact copy of that folder in https://github.com/yuroyami/kar-publish.
 plugins:
   - //build-plugins/abi-check
   - //build-plugins/dokka
+  - //build-plugins/kar-publish
   - //build-plugins/klib-abi-check
   - //build-plugins/natives

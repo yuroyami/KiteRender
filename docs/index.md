@@ -15,7 +15,7 @@ A hand-off named `asâ€¦` shares the array with the image. A hand-off named `toâ€
 
 ## Which module do I need?
 
-Every module has the group `io.github.yuroyami` and the version `0.4.0`.
+Every module has the group `io.github.yuroyami` and the version `0.5.0`.
 
 | I want to... | Module |
 |---|---|
@@ -34,16 +34,22 @@ so you do not add it a second time.
 
 ## Add the dependency
 
+You need Kotlin 2.5.0 or later in Gradle, or Kotlin Toolchain 0.15.0 or later. The library is published as a Kotlin Archive
+(KAR), one file for all web and native platforms, and older versions cannot read that format.
+
+KiteRender had the name KiteCanvas up to version 0.4.0. To move a project, change `kitecanvas` to `kiterender` in the module
+names and the imports, and `ExperimentalKiteCanvasApi` to `ExperimentalKiteRenderApi`.
+
 === "Gradle"
 
     ```kotlin
     kotlin {
         sourceSets {
             commonMain.dependencies {
-                implementation("io.github.yuroyami:kiterender-pixels-compose:0.4.0")
+                implementation("io.github.yuroyami:kiterender-pixels-compose:0.5.0")
             }
             commonTest.dependencies {
-                implementation("io.github.yuroyami:kiterender-pixels-testkit:0.4.0")
+                implementation("io.github.yuroyami:kiterender-pixels-testkit:0.5.0")
             }
         }
     }
@@ -53,10 +59,10 @@ so you do not add it a second time.
 
     ```yaml
     dependencies:
-      - io.github.yuroyami:kiterender-pixels-compose:0.4.0
+      - io.github.yuroyami:kiterender-pixels-compose:0.5.0
 
     test-dependencies:
-      - io.github.yuroyami:kiterender-pixels-testkit:0.4.0
+      - io.github.yuroyami:kiterender-pixels-testkit:0.5.0
     ```
 
 Each module builds for its own set of targets. Check [Targets and versions](targets-and-versions.md) before you add

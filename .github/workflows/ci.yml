@@ -350,12 +350,12 @@ jobs:
       - name: Link the iOS release framework
         run: python3 scripts/apple_frameworks.py --platforms iosArm64 --build-type release
 
-      # Maven Local needs no signing key. The publish writes unsigned files.
+      # Maven Local needs no signing key. The publish writes unsigned files. The kar-publish plugin packs each
+      # multiplatform module as a Kotlin Archive (KAR). The natives modules hold only a JNI library, so they have no KAR.
       - name: Publish the published modules to the local Maven repository
         run: |
-          ./kotlin publish mavenLocal --non-transitive -m kiterender-pixels -m kiterender-pixels-testkit \
-            -m kiterender-pixels-skia -m kiterender-pixels-compose -m kiterender-pixels-browser -m kiterender-vector \
-            -m kiterender-surface -m kiterender-surface-compose -m kiterender-surface-pixels \
+          ./kotlin do publishKarToMavenLocal
+          ./kotlin publish mavenLocal --non-transitive \
             -m kiterender-surface-natives-linux-arm64 -m kiterender-surface-natives-linux-x64 \
             -m kiterender-surface-natives-macos-arm64 -m kiterender-surface-natives-macos-x64 \
             -m kiterender-surface-natives-windows-arm64 -m kiterender-surface-natives-windows-x64

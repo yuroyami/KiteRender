@@ -108,19 +108,24 @@ When a change allocates more on purpose, or less, record the baseline again with
 
 ### Build files
 
-A change to a `module.yaml`, `project.yaml`, a template or `libs.versions.toml` can change what a user downloads. Publish the changed modules to the local Maven repository, then check the files:
+A change to a `module.yaml`, `project.yaml`, a template or `libs.versions.toml` can change what a user downloads. Publish the modules to the local Maven repository, then check the files:
 
 ```sh
-./kotlin publish mavenLocal --non-transitive -m kiterender-pixels -m kiterender-pixels-testkit \
-  -m kiterender-pixels-skia -m kiterender-pixels-compose -m kiterender-pixels-browser
+./kotlin do publishKarToMavenLocal
+./kotlin publish mavenLocal --non-transitive \
+  -m kiterender-surface-natives-linux-arm64 -m kiterender-surface-natives-linux-x64 \
+  -m kiterender-surface-natives-macos-arm64 -m kiterender-surface-natives-macos-x64 \
+  -m kiterender-surface-natives-windows-arm64 -m kiterender-surface-natives-windows-x64
 python3 scripts/check-published.py
 ```
 
+The first command packs each multiplatform module as a Kotlin Archive (KAR), one file for all web and native platforms. The plugin in `build-plugins/kar-publish` does this. It is a copy of that folder in [kar-publish](https://github.com/yuroyami/kar-publish). The second command publishes the modules that hold only a JNI library.
+
 The publish compiles every platform of the modules at once. On a laptop, compile each native platform first, one module and one platform for each call, for example `./kotlin task :kiterender-pixels:compileIosArm64Release`.
 
-The check reads each `.pom` and `.module` file. It checks the Maven Central fields, the version, the exported dependencies, every platform, and the `minSdk` of each AAR.
+The check reads each `.pom` and `.module` file. It checks the Maven Central fields, the version, the exported dependencies, every platform, and the `minSdk` of each AAR. It reads all published modules, so publish all of them first.
 
-The release zip may hold only the files that `scripts/central-files.txt` lists. When you add a platform to a published module, add the five files of each new artifact to that list. This check compares the list with the module files and needs no publish:
+The release zip may hold only the files that `scripts/central-files.txt` lists. The JVM and Android code of a module are artifacts of their own. When you add one of these two platforms to a published module, add the five files of the new artifact to that list. Another platform goes into the KAR and needs no new line. This check compares the list with the module files and needs no publish:
 
 ```sh
 python3 scripts/check-published.py --central-list
@@ -142,7 +147,7 @@ The host tests do not run on a real Android renderer. `integration-tests/android
 The build reads the KiteRender modules from the local Maven repository. Publish them first, then start an emulator and run the tests:
 
 ```sh
-./kotlin publish mavenLocal -m kiterender-pixels --non-transitive
+./kotlin do publishKarToMavenLocal -m kiterender-pixels
 cd integration-tests/android-device
 ./gradlew --no-daemon --max-workers=2 connectedAndroidTest
 ```

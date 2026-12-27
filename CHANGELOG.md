@@ -1,7 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - unreleased
 
+KiteCanvas is now KiteRender. No other part of the API changes. The entries of older releases keep the old name.
+
+To move a project from 0.4.0:
+
+| Item | Up to 0.4.0 | From 0.5.0 |
+|---|---|---|
+| Modules | `io.github.yuroyami:kitecanvas-*` | `io.github.yuroyami:kiterender-*` |
+| Packages | `io.github.yuroyami.kitecanvas` | `io.github.yuroyami.kiterender` |
+| Opt-in annotation | `ExperimentalKiteCanvasApi` | `ExperimentalKiteRenderApi` |
+
+- The `kitecanvas-*` modules stay on Maven Central. Version 0.4.0 is their last version. (#182)
+- Each multiplatform module is now a Kotlin Archive (KAR), one file for all web and native platforms. A project needs Kotlin
+  2.5.0 or later in Gradle, or Kotlin Toolchain 0.15.0 or later. The `-jvm` and `-android` modules, and the
+  `kiterender-surface-natives` modules, keep the standard format. (#182)
 - `KiteGlUIView` takes its buffers from the layer on the main thread. On iOS and tvOS, an app with a pending layout crashed
   when the view started, with "Modifications to the layout engine must not be performed from a background thread".
 

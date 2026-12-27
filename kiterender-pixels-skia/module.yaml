@@ -133,6 +133,8 @@ test-settings@linuxArm64:
     freeCompilerArgs: [ -module-name=kiterender-pixels-skia_test, -Xshort-module-name=kiterender-pixels-skia_test ]
 
 plugins:
+  # Publishes the JS, Wasm and native code of the module as one Kotlin Archive (KAR).
+  kar-publish: enabled
   abi-check:
     enabled: true
     # `./kotlin check klibAbi` reads the klib of each of these platforms. Compile each one first,
